@@ -94,6 +94,12 @@ public final class SelectQueryBuilder {
 
         public Builder from(Table table) {
             requireNonNull(table);
+
+            if (from != null) {
+                throw new IllegalArgumentException("Cannot have more than 1 FROM clause in a single query. \n" +
+                        "2nd reference to select from: " + table.classReference().getSimpleName());
+            }
+
             this.from = table;
             return this;
         }
@@ -130,15 +136,15 @@ public final class SelectQueryBuilder {
         }
 
         public Select build() {
-            return new Select(
-                    new ArrayList<>(this.columns),
-                    this.from,
-                    new ArrayList<>(this.joins),
-                    this.where,
-                    this.limit,
-                    this.offset,
-                    null
-            );
+            List<Column> columns = this.columns == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(this.columns);
+
+            List<Join> joins     = this.joins == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(this.joins);
+
+            return new Select(columns, this.from, joins, this.where, this.limit, this.offset, null);
         }
     }
 

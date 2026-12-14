@@ -1,8 +1,19 @@
 package fluentquery.v1.clause;
 
-public record Column(String columnName, String tableReference) implements Clause, Aliasable {
+import java.util.Objects;
 
-    public static Column column(String columnName, String tableReference) {
-        return new Column(columnName, tableReference);
+public record Column(String columnName, String tableAlias, Class<?> entityReference) implements Clause, Aliasable {
+
+    public Column {
+        Objects.requireNonNull(entityReference, "Null entity reference.");
     }
+
+    public static Column column(String columnName, String tableAlias, Class<?> entityReference) {
+        return new Column(columnName, tableAlias, entityReference);
+    }
+
+    public static Column column(String columnName, Class<?> entityReference) {
+        return new Column(columnName, null, entityReference);
+    }
+
 }

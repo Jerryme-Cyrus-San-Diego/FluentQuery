@@ -1,22 +1,50 @@
 package fluentquery.v1.annotations.scanner;
 
 import fluentquery.v1.annotations.scanner.data.AnnotationMetadata;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
-import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.Member;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class AbstractAnnotationScanner<T extends Annotation, R extends AnnotatedElement> {
+public abstract class AbstractAnnotationScanner<T extends AnnotationMetadata, R extends AnnotatedElement> {
 
-    private static final ClassValue<AnnotationMetadata> ANNOTATION_CACHE = new ClassValue<>() {
+    private final ClassValue<Map<AnnotatedElement, AnnotationMetadata>> cache = new ClassValue<>() {
         @Override
-        protected AnnotationMetadata computeValue(Class<?> type) {
-            return null;
+        protected Map<AnnotatedElement, AnnotationMetadata> computeValue(@NonNull Class<?> type) {
+            return new ConcurrentHashMap<>();
         }
     };
 
-    protected abstract T scan(R target);
+    public abstract T scan(R target);
 
-    public abstract AnnotationMetadata provideMetadata(R target);
+    @SuppressWarnings("unchecked")
+    public final T provideMetadata(R target) {
+        Class<?> owner = resolveOwner(target);
+        Map<AnnotatedElement, AnnotationMetadata> elementMap = cache.get(owner);
+
+        // Atomically compute and store the scan result if absent
+        AnnotationMetadata cached = elementMap.computeIfAbsent(target, key -> {
+            T scanned = scan((R) key);
+
+            return (scanned != null) ? scanned : AnnotationMetadata.NONE;
+        });
+
+        return (cached == AnnotationMetadata.NONE) ? null : (T) cached;
+    }
+
+    private Class<?> resolveOwner(R target) {
+        if (target instanceof Class<?> clazz) {
+            return clazz;
+        }
+
+        if (target instanceof Member member) {
+            return member.getDeclaringClass();
+        }
+
+        throw new IllegalArgumentException("Unsupported AnnotatedElement: " + target);
+    }
 
 
 }

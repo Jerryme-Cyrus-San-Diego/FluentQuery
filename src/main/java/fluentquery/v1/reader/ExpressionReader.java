@@ -2,8 +2,12 @@ package fluentquery.v1.reader;
 
 import fluentquery.v1.clause.Expression;
 import fluentquery.v1.clause.operators.*;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 public class ExpressionReader implements ClauseReader<Expression> {
+
+    private final ColumnReader columnReader;
 
     private String appropriateLogicalOperator(LogicalOperator operator) {
         return switch (operator) {
