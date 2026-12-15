@@ -1,4 +1,4 @@
-package fluentquery.v1.reader.reflect;
+package fluentquery.v1.reader.reflect.cache;
 
 import fluentquery.v1.annotations.scanner.ColumnScanner;
 import fluentquery.v1.annotations.scanner.data.ColumnMetadata;
