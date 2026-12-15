@@ -17,6 +17,11 @@ public abstract class AbstractAnnotationScanner<T extends AnnotationMetadata, R 
         }
     };
 
+    /**
+     * Scans the annotation for the target AnnotatedElement
+     * @param target the annotated element
+     * @return the dedicated record for the annotation's metadata
+     */
     public abstract T scan(R target);
 
     @SuppressWarnings("unchecked")
