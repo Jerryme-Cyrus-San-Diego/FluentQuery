@@ -2,7 +2,7 @@ package testing;
 
 import fluentquery.v1.annotations.Table;
 
-@Table(name = "people")
+@Table
 public class Person {
 
 

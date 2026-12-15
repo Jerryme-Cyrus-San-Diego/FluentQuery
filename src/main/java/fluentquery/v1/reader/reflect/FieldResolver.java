@@ -1,5 +1,6 @@
 package fluentquery.v1.reader.reflect;
 
+import fluentquery.v1.reader.reflect.cache.EntityFieldCache;
 import lombok.RequiredArgsConstructor;
 
 import java.lang.reflect.Field;

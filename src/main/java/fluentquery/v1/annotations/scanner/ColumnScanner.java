@@ -9,6 +9,8 @@ public class ColumnScanner extends AbstractAnnotationScanner<ColumnMetadata, Fie
 
     public static final ColumnScanner INSTANCE = new ColumnScanner();
 
+    private ColumnScanner() {}
+
     @Override
     public ColumnMetadata scan(Field target) {
         Column column = target.getAnnotation(Column.class);

@@ -14,7 +14,7 @@ public record Select(
         Limit limit,
         Offset offset,
         Select subSelect
-) {
+) implements Query {
 
     public Select(
             List<Column> columns, Table from,

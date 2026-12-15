@@ -8,6 +8,11 @@ import java.lang.reflect.Member;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * An abstract class for scanning annotated elements (fields, classes, methods)
+ * @param <T> metadata carriers
+ * @param <R> annotated elements
+ */
 public abstract class AbstractAnnotationScanner<T extends AnnotationMetadata, R extends AnnotatedElement> {
 
     private final ClassValue<Map<AnnotatedElement, AnnotationMetadata>> cache = new ClassValue<>() {
