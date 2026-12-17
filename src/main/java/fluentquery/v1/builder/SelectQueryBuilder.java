@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 import static java.util.Objects.requireNonNull;
 
 /**
- * A builder class specific for the SELECT query of PostgreSQL.
+ * Entry point and fluent builder for immutable PostgreSQL SELECT query models.
  */
 @SuppressWarnings({"unused", "FieldCanBeLocal"})
 public final class SelectQueryBuilder {
@@ -23,10 +23,12 @@ public final class SelectQueryBuilder {
         this.select = builder.build();
     }
 
+    /** Creates a new builder for a SELECT query. */
     public static Builder builder() {
         return new Builder();
     }
 
+    /** Accumulates projection, source, join, condition, and pagination clauses. */
     public static class Builder {
 
         private List<Column> columns;
@@ -136,6 +138,9 @@ public final class SelectQueryBuilder {
         }
 
         public Select build() {
+
+            requireNonNull(this.from, "No table to select from.");
+
             List<Column> columns = this.columns == null
                     ? new ArrayList<>()
                     : new ArrayList<>(this.columns);

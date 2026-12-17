@@ -1,37 +1,80 @@
 package fluentquery.v1.reader;
 
+import fluentquery.v1.annotations.JoinColumn;
+import fluentquery.v1.annotations.cardinality.ManyToMany;
+import fluentquery.v1.annotations.cardinality.ManyToOne;
+import fluentquery.v1.annotations.cardinality.OneToMany;
+import fluentquery.v1.annotations.cardinality.OneToOne;
 import fluentquery.v1.clause.Column;
+import fluentquery.v1.reader.reflect.FieldResolver;
+import fluentquery.v1.utils.TextUtils;
+import lombok.RequiredArgsConstructor;
 
-import static java.util.Objects.requireNonNull;
+import java.util.stream.Collectors;
+import java.util.HashMap;
+import java.util.Map;
 
+/** Resolves projected Java fields to safely quoted SQL column references. */
+@RequiredArgsConstructor
 public class ColumnReader implements ClauseReader<Column> {
 
-    /**
-     * You may think that by passing a table here, the table will be the one to be
-     * queried or processed. Nope, it will its fields or especially @Column annotated
-     * fields!
-     * @param clause the table
-     * @return built query
-     */
+    private final FieldResolver fieldResolver;
+
+    /** Renders the selected mapped columns in the requested projection order. */
     @Override
     public String read(Column clause) {
-        StringBuilder columns = new StringBuilder();
+        return read(clause, false);
+    }
 
-        /*
-        TODO: Centralize field mapping to its respective table, so that we could reduce
-              column instantiation via column(columnName, entityReference, tableAlias)
-              just to column(columnName, tableAlias)
-              Like, we smartly map the column to its table by the tableAlias.
-              I am certain that mapping won't happen here, but rather it'll happen
-              to something like a SelectQueryReader, where we have access to the tables.
-         */
+    /** Renders the selected mapped columns with labels prefixed by their table alias. */
+    public String readAliased(Column clause) {
+        return read(clause, true);
+    }
 
-        requireNonNull(clause.columnName());
-
-        if (clause.tableAlias() != null && !clause.tableAlias().isBlank()) {
-            columns.append(clause.tableAlias()).append('.');
+    private String read(Column clause, boolean includeAlias) {
+        var fieldCache = fieldResolver.getFieldCache(clause.entityReference()); // Java field name -> Field
+        var columnCache = fieldResolver.getValue(clause.entityReference());     // SQL col name -> Field
+        var included = clause.columnsToInclude();
+        String alias = clause.tableAlias();
+        if (included.isEmpty()) {
+            throw new IllegalArgumentException("At least one entity field must be selected");
         }
 
-        return columns.append(clause.columnName()).toString();
+        Map<java.lang.reflect.Field, String> fieldToColumn = new HashMap<>();
+        columnCache.forEach((columnName, field) -> fieldToColumn.put(field, columnName));
+
+        return included.stream()
+                .map(javaName -> {
+                    String snakeName = TextUtils.camelCaseToSnakeCase(javaName);
+                    var field = fieldCache.get(snakeName);
+                    if (field == null) {
+                        boolean relationship = java.util.Arrays.stream(clause.entityReference().getDeclaredFields())
+                                .filter(candidate ->
+                                        TextUtils.camelCaseToSnakeCase(candidate.getName()).equals(snakeName))
+                                .anyMatch(candidate -> candidate.isAnnotationPresent(JoinColumn.class)
+                                        || candidate.isAnnotationPresent(OneToOne.class)
+                                        || candidate.isAnnotationPresent(OneToMany.class)
+                                        || candidate.isAnnotationPresent(ManyToOne.class)
+                                        || candidate.isAnnotationPresent(ManyToMany.class));
+                        if (relationship) {
+                            throw new IllegalArgumentException("Relationship field \"" + javaName
+                                    + "\" cannot be selected as a scalar column. Select the related entity's "
+                                    + "columns with its table alias instead.");
+                        }
+                        throw new IllegalArgumentException(
+                                "Field with name \"" + javaName + "\" does not exist. Must be a typo."
+                        );
+                    }
+                    String columnName = fieldToColumn.get(field);
+                    if (columnName == null) {
+                        throw new IllegalArgumentException("Field \"" + javaName + "\" has no mapped column.");
+                    }
+                    String reference = SqlIdentifier.quote(alias) + "." + SqlIdentifier.quote(columnName);
+                    // Alias-prefixed labels keep identically named columns from joined tables distinct.
+                    return includeAlias
+                            ? reference + " as " + SqlIdentifier.quote(alias + "__" + columnName)
+                            : reference;
+                })
+                .collect(Collectors.joining(", "));
     }
 }

@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import static fluentquery.v1.clause.operators.ComparisonOperator.*;
 import static fluentquery.v1.clause.operators.ComparisonOperator.LESS_THAN_OR_EQUALS;
 
+/** Fluent comparison operations for one column within an expression. */
 @RequiredArgsConstructor
 @SuppressWarnings("unused")
 public class ConditionBuilder {
@@ -74,4 +75,3 @@ public class ConditionBuilder {
         return parent;
     }
 }
-

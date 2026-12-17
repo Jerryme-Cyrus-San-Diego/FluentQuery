@@ -1,19 +1,19 @@
 package fluentquery.v1.clause;
 
-import java.util.Objects;
+import java.util.List;
+import static java.util.Objects.requireNonNull;
 
-public record Column(String columnName, String tableAlias, Class<?> entityReference) implements Clause, Aliasable {
+/** Selects mapped entity fields under a table alias. */
+public record Column(Class<?> entityReference, String tableAlias, List<String> columnsToInclude)
+        implements Clause, Aliasable {
 
     public Column {
-        Objects.requireNonNull(entityReference, "Null entity reference.");
+        requireNonNull(entityReference, "Null entity reference. Cannot read columns.");
+        requireNonNull(columnsToInclude, "Null columns to include.");
     }
 
-    public static Column column(String columnName, String tableAlias, Class<?> entityReference) {
-        return new Column(columnName, tableAlias, entityReference);
+    /** Creates a projection of entity fields, named by Java field name in camel or snake case. */
+    public static Column column(Class<?> entityReference, String tableAlias, List<String> columnsToInclude) {
+        return new Column(entityReference, tableAlias, columnsToInclude);
     }
-
-    public static Column column(String columnName, Class<?> entityReference) {
-        return new Column(columnName, null, entityReference);
-    }
-
 }

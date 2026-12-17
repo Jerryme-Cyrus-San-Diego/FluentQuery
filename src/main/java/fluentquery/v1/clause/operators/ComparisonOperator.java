@@ -1,5 +1,6 @@
 package fluentquery.v1.clause.operators;
 
+/** Relational operators supported by expression builders. */
 public enum ComparisonOperator
         implements PostgresSqlBooleanOperator {
     GREATER_THAN,

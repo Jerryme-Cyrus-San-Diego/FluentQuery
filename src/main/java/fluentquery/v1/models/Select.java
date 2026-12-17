@@ -6,6 +6,7 @@ import java.util.List;
 
 import static fluentquery.v1.utils.ListUtils.toUnmodifiableList;
 
+/** Immutable SELECT query model consumed by {@code SelectQueryReader}. */
 public record Select(
         List<Column> columns,
         Table from,

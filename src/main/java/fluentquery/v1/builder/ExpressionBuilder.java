@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 
 import static java.util.Objects.requireNonNull;
 
+/** Builds comparison, logical, and negated expression trees. */
 public class ExpressionBuilder {
 
     private Expression expression;

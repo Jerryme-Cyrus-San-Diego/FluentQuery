@@ -3,6 +3,7 @@ package fluentquery.v1.utils;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
+/** String transformations shared by entity and column metadata resolution. */
 public final class TextUtils {
 
     private static final Pattern SNAKE_CASE_PATTERN = Pattern.compile("([A-Z]+)([A-Z][a-z])");
@@ -10,6 +11,7 @@ public final class TextUtils {
 
     private TextUtils() {}
 
+    /** Converts a non-blank camel-case or Pascal-case identifier to snake case. */
     public static String camelCaseToSnakeCase(String s) {
         Objects.requireNonNull(s, "String parameter cannot be null");
 
