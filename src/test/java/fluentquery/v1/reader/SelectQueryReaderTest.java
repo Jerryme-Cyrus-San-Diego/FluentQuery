@@ -5,8 +5,8 @@ import fluentquery.v1.clause.Expression;
 import fluentquery.v1.clause.Join;
 import fluentquery.v1.clause.JoinType;
 import fluentquery.v1.builder.SelectQueryBuilder;
-import fluentquery.v1.builder.QueryException;
 import fluentquery.v1.clause.Select;
+import fluentquery.v1.exception.QueryException;
 import fluentquery.v1.reader.reflect.FieldResolver;
 import fluentquery.v1.reader.reflect.TypeResolver;
 import org.junit.jupiter.api.BeforeEach;
@@ -142,7 +142,7 @@ class SelectQueryReaderTest {
         Select query = SelectQueryBuilder.builder()
                 .select(of(Person.class, "p", List.of("id")))
                 .from(of(Person.class, "p"))
-                .joins(Join.join(
+                .joins(SelectQueryBuilder.join(
                         JoinType.INNER_JOIN,
                         of(Person.class, "q"),
                         builder -> builder.where(of(Person.class, "q", List.of("age"))).greaterThan(21)
@@ -265,7 +265,7 @@ class SelectQueryReaderTest {
         Select query = SelectQueryBuilder.builder()
                 .select(of(Person.class, "p", List.of("id")))
                 .from(of(Person.class, "p"))
-                .joins(Join.join(
+                .joins(SelectQueryBuilder.join(
                         JoinType.OUTER_JOIN,
                         of(Person.class, "q"),
                         builder -> builder
@@ -482,7 +482,7 @@ class SelectQueryReaderTest {
         Select query = SelectQueryBuilder.builder()
                 .select(of(Person.class, "q", List.of("id")))
                 .from(of(Person.class, "p"))
-                .joins(Join.join(
+                .joins(SelectQueryBuilder.join(
                         JoinType.INNER_JOIN,
                         of(OtherEntity.class, "q"),
                         builder -> builder.where(of(OtherEntity.class, "q", List.of("id"))).greaterThan(0)

@@ -103,7 +103,7 @@ class JdbcSelectExecutorTest {
                         of(Department.class, "d", List.of("id", "name", "address"))
                 )
                 .from(of(Person.class, "p"))
-                .joins(fluentquery.v1.clause.Join.join(
+                .joins(SelectQueryBuilder.join(
                         JoinType.LEFT_JOIN,
                         of(Department.class, "d"),
                         on -> on.where(of(Person.class, "p", List.of("departmentId")))
@@ -133,7 +133,7 @@ class JdbcSelectExecutorTest {
                         of(Department.class, "d", List.of("id", "name", "address"))
                 )
                 .from(of(Person.class, "p"))
-                .joins(fluentquery.v1.clause.Join.join(
+                .joins(SelectQueryBuilder.join(
                         JoinType.LEFT_JOIN,
                         of(Department.class, "d"),
                         on -> on.where(of(Person.class, "p", List.of("departmentId")))

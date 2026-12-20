@@ -1,7 +1,6 @@
 package testing.repository;
 
 import fluentquery.v1.builder.SelectQueryBuilder;
-import fluentquery.v1.clause.Join;
 import fluentquery.v1.clause.JoinType;
 import fluentquery.v1.clause.Select;
 import fluentquery.v1.reader.ParameterizedQuery;
@@ -52,7 +51,7 @@ public class PersonRepository {
                         of(Department.class, "d", List.of("name", "address"))
                 )
                 .from(of(Person.class, "p"))
-                .joins(Join.join(
+                .joins(SelectQueryBuilder.join(
                         JoinType.LEFT_JOIN,
                         of(Department.class, "d"),
                         on -> on.where(of(Person.class, "p", List.of("departmentId")))

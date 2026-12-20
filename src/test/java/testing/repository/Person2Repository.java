@@ -17,7 +17,6 @@ import java.util.Objects;
 import java.util.Optional;
 
 import static fluentquery.v1.clause.ColumnRef.of;
-import static fluentquery.v1.clause.Join.join;
 import static fluentquery.v1.clause.TableRef.of;
 import static testing.DbConn.conn;
 
@@ -53,7 +52,7 @@ public class Person2Repository {
                 )
                 .from(of(Person.class, "p"))
                 .joins(
-                        join(JoinType.LEFT_JOIN, of(Department.class, "d"),
+                        SelectQueryBuilder.join(JoinType.LEFT_JOIN, of(Department.class, "d"),
                                 where -> where.where(
                                         of(Person.class, "p", List.of("departmentId")))
                                         .equalToColumn(of(Department.class, "d", List.of("id"))))

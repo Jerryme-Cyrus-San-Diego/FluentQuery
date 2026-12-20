@@ -83,6 +83,9 @@ each value with `setObject`. `read(query)` returns only the SQL text; it does
 not include or bind the associated values and should not be used by itself for
 execution.
 
+For callback-based join conditions, use `SelectQueryBuilder.join(type, table,
+expressionBuilder -> ...)`; `Join` itself is a data-only query clause.
+
 Comparison values are bound rather than concatenated into SQL. Table and
 column names are resolved from entity metadata and quoted as PostgreSQL
 identifiers. Query aliases are quoted as well. This does not replace

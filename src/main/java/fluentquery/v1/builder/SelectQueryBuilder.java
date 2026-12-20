@@ -27,6 +27,16 @@ public final class SelectQueryBuilder {
         return new Builder();
     }
 
+    /** Creates a join by building its ON expression with the fluent expression builder. */
+    public static Join join(JoinType type, TableRef table, Consumer<ExpressionBuilder> builder) {
+        requireNonNull(type);
+        requireNonNull(table);
+        requireNonNull(builder);
+        ExpressionBuilder expressionBuilder = new ExpressionBuilder();
+        builder.accept(expressionBuilder);
+        return new Join(type, table, expressionBuilder.build());
+    }
+
     /** Accumulates projection, source, join, condition, and pagination clauses. */
     public static class Builder {
 

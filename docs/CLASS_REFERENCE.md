@@ -42,11 +42,10 @@ query generation.
 
 | Type | Role |
 |---|---|
-| `builder.SelectQueryBuilder` | Entry point for constructing a SELECT model. |
+| `builder.SelectQueryBuilder` | Entry point for constructing a SELECT model; `join(type, table, callback)` builds callback-based ON expressions. |
 | `builder.SelectQueryBuilder.Builder` | Accumulates projection, source, join, condition, and pagination clauses. |
 | `builder.ExpressionBuilder` | Builds logical and negated expression trees. |
 | `builder.ConditionBuilder` | Adds a value or column comparison for a selected column. |
-| `builder.QueryException` | Reports invalid query structure or unresolved metadata. |
 | `clause.Query` | Marker interface for top-level query clauses. |
 | `clause.Select` | Immutable model of a SELECT statement. |
 | `clause.Insert` | Empty placeholder; INSERT support is not implemented. |
@@ -59,7 +58,7 @@ query generation.
 | `clause.Aliasable` | Marker for clauses referring to a table alias. |
 | `clause.ColumnRef` | Selects mapped Java fields under a table alias. |
 | `clause.TableRef` | References an entity-backed table and alias. |
-| `clause.Join` | Holds a joined table, join type, and ON expression. |
+| `clause.Join` | Data-only record holding a joined table, join type, and ON expression. |
 | `clause.JoinType` | Enumerates supported SQL join forms. |
 | `clause.Limit` | Immutable row limit. |
 | `clause.Offset` | Immutable row offset. |
@@ -102,6 +101,12 @@ query generation.
 | `reader.reflect.cache.TypeNameCache` | Caches normalized table names by entity class. |
 | `utils.ListUtils` | Creates immutable list snapshots. |
 | `utils.TextUtils` | Converts Java identifiers to snake case. |
+
+## Exceptions
+
+| Type | Role |
+|---|---|
+| `exception.QueryException` | Reports invalid query structure or unresolved metadata. |
 
 ## Test and example classes
 
