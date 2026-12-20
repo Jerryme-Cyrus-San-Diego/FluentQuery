@@ -90,7 +90,7 @@ public class SelectQueryReader implements QueryReader<Select> {
             if (query.limit().limit() < 0) {
                 throw new QueryException("Limit cannot be negative");
             }
-            sql.append(" offset ?");
+            sql.append(" limit ?");
             parameters.add(query.limit().limit());
         }
 

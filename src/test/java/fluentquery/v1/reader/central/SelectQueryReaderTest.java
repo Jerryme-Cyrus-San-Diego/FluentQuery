@@ -71,6 +71,36 @@ class SelectQueryReaderTest {
     }
 
     @Test
+    void rendersLimitKeywordAndBindsLimitValue() {
+        Select query = SelectQueryBuilder.builder()
+                .select(column(Person.class, "p", List.of("id")))
+                .from(table(Person.class, "p"))
+                .limit(10)
+                .build();
+
+        ParameterizedQuery rendered = reader.toParameterizedQuery(query);
+
+        assertTrue(rendered.sql().contains("limit ?"));
+        assertEquals("select \"p\".\"id\" from \"people\" as \"p\" limit ?", rendered.sql());
+        assertEquals(List.of(10), rendered.parameters());
+    }
+
+    @Test
+    void rendersLimitBeforeOffsetAndBindsValuesInClauseOrder() {
+        Select query = SelectQueryBuilder.builder()
+                .select(column(Person.class, "p", List.of("id")))
+                .from(table(Person.class, "p"))
+                .limit(10)
+                .offset(4)
+                .build();
+
+        ParameterizedQuery rendered = reader.toParameterizedQuery(query);
+
+        assertEquals("select \"p\".\"id\" from \"people\" as \"p\" limit ? offset ?", rendered.sql());
+        assertEquals(List.of(10, 4), rendered.parameters());
+    }
+
+    @Test
     void bindsJoinWhereLimitAndOffsetValuesInPlaceholderOrder() throws Exception {
         String hostileValue = "name'); DROP TABLE people; --";
         Select query = SelectQueryBuilder.builder()
@@ -118,7 +148,7 @@ class SelectQueryReaderTest {
         assertEquals(
                 "select \"p\".\"id\" from \"people\" as \"p\" "
                         + "inner join \"people\" as \"q\" on \"q\".\"age\" > ? "
-                        + "where \"p\".\"name\" = ? offset ? offset ?",
+                        + "where \"p\".\"name\" = ? limit ? offset ?",
                 preparedSql[0]
         );
         assertEquals(List.of(21, hostileValue, 10, 4), rendered.parameters());

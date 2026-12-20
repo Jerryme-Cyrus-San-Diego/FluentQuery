@@ -1,5 +1,5 @@
 package fluentquery.v1.clause;
 
-/** Immutable row offset for a SELECT query. */
+/** Immutable number of rows to skip in a SELECT query. */
 public record Offset(int offset) implements Clause {
 }
