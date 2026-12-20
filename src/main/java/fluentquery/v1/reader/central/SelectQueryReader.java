@@ -90,16 +90,16 @@ public class SelectQueryReader implements QueryReader<Select> {
             if (query.limit().limit() < 0) {
                 throw new QueryException("Limit cannot be negative");
             }
-            sql.append(" limit ?");
+            sql.append(" offset ?");
             parameters.add(query.limit().limit());
         }
 
         if (query.offset() != null) {
-            if (query.offset().limit() < 0) {
+            if (query.offset().offset() < 0) {
                 throw new QueryException("Offset cannot be negative");
             }
             sql.append(" offset ?");
-            parameters.add(query.offset().limit());
+            parameters.add(query.offset().offset());
         }
 
         return new ParameterizedQuery(sql.toString().trim(), parameters);

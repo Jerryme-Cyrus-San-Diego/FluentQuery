@@ -28,6 +28,7 @@ public class JdbcSelectExecutor {
     /** Executes a query and maps every row to an entity, closing its JDBC resources. */
     public <T> List<T> query(Connection connection, Select query, Class<T> entityType) throws SQLException {
         ParameterizedQuery rendered = queryReader.toParameterizedQuery(query);
+
         try (PreparedStatement statement = rendered.prepare(connection);
              ResultSet resultSet = statement.executeQuery()) {
             ArrayList<T> results = new ArrayList<>();

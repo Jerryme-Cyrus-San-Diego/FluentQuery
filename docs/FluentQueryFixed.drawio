@@ -1,0 +1,389 @@
+<mxfile host="drawio-plugin" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" modified="2026-12-20T01:17:19.022Z" etag="RMBMe2Ndj-PUfGdBPF2a" version="22.1.22" type="embed" pages="7">
+  <diagram id="query-flow" name="Flow Graph">
+    <mxGraphModel dx="959" dy="821" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2150" pageHeight="2180" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="f-title" value="FluentQuery — Query-to-Entity Flow" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=26;fontStyle=1;fontColor=#243B53;" parent="1" vertex="1">
+          <mxGeometry x="40" y="25" width="1200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="f-subtitle" value="A spacious left-to-right workflow. Purple dashed arrows show metadata dependencies." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontColor=#52606D;" parent="1" vertex="1">
+          <mxGeometry x="40" y="75" width="1200" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="f-build" value="1  BUILD QUERY MODEL" style="swimlane;html=1;startSize=38;rounded=1;horizontal=1;fillColor=#E9F0F7;swimlaneFillColor=#FFFFFF;strokeColor=#829AB1;fontStyle=1;fontSize=16;fontColor=#243B53;" parent="1" vertex="1">
+          <mxGeometry x="40" y="130" width="450" height="810" as="geometry" />
+        </mxCell>
+        <mxCell id="f-clauses" value="Query clauses&#xa;Column · Table · Join · Limit · Offset" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#829AB1;fontSize=14;" parent="f-build" vertex="1">
+          <mxGeometry x="38" y="340" width="180" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="f-expbuilder" value="ExpressionBuilder&#xa;ConditionBuilder" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#829AB1;fontSize=14;" parent="f-build" vertex="1">
+          <mxGeometry x="232" y="340" width="180" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="f-expression" value="Expression tree&#xa;comparison · AND/OR · NOT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#829AB1;fontSize=14;" parent="f-build" vertex="1">
+          <mxGeometry x="232" y="460" width="180" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="fe4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" parent="f-build" source="f-expbuilder" target="f-expression" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f-render" value="2  RENDER SQL + PARAMETERS" style="swimlane;html=1;startSize=38;rounded=1;horizontal=1;fillColor=#FFF7E6;swimlaneFillColor=#FFFFFF;strokeColor=#D9A441;fontStyle=1;fontSize=16;fontColor=#7C4A03;" parent="1" vertex="1">
+          <mxGeometry x="530" y="130" width="900" height="518.75" as="geometry" />
+        </mxCell>
+        <mxCell id="f-sqr" value="SelectQueryReader&#xa;validates aliases and combines SQL fragments" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8E8C8;strokeColor=#D9A441;fontSize=16;fontStyle=1;" parent="f-render" vertex="1">
+          <mxGeometry x="30" y="60" width="840" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f-jr" value="JoinReader&#xa;JOIN + ON fragment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7E6;strokeColor=#D9A441;fontSize=14;" parent="f-render" vertex="1">
+          <mxGeometry x="450" y="220" width="190" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="f-er" value="ExpressionReader&#xa;SQL + ordered values" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7E6;strokeColor=#D9A441;fontSize=14;" parent="f-render" vertex="1">
+          <mxGeometry x="660" y="220" width="210" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="f-cr" value="ColumnReader&#xa;field → quoted column" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7E6;strokeColor=#D9A441;fontSize=14;" parent="f-render" vertex="1">
+          <mxGeometry x="240" y="220" width="190" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="f-pq" value="ParameterizedQuery&#xa;SQL with ? placeholders + ordered values" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBE9D7;strokeColor=#C57B36;fontSize=16;fontStyle=1;" parent="f-render" vertex="1">
+          <mxGeometry x="30" y="390" width="840" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="f-tr" value="TableReader&#xa;entity → quoted table" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7E6;strokeColor=#D9A441;fontSize=14;" parent="f-render" vertex="1">
+          <mxGeometry x="30" y="220" width="190" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="fe10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.613;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#D9A441;" parent="f-render" source="f-sqr" target="f-jr" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.875;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#D9A441;" parent="f-render" source="f-sqr" target="f-er" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=block;endFill=1;strokeColor=#D9A441;" parent="f-render" source="f-jr" target="f-er" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.363;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#D9A441;" parent="f-render" source="f-sqr" target="f-cr" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.363;entryY=0;endArrow=block;endFill=1;strokeColor=#D9A441;" parent="f-render" source="f-cr" target="f-pq" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.875;entryY=0;endArrow=block;endFill=1;strokeColor=#D9A441;" parent="f-render" source="f-er" target="f-pq" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.113;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#D9A441;" parent="f-render" source="f-sqr" target="f-tr" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.113;entryY=0;endArrow=block;endFill=1;strokeColor=#D9A441;" parent="f-render" source="f-tr" target="f-pq" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f-execute" value="3  EXECUTE + MAP RESULTS" style="swimlane;html=1;startSize=38;rounded=1;horizontal=1;fillColor=#EAF4EF;swimlaneFillColor=#FFFFFF;strokeColor=#5C9B84;fontStyle=1;fontSize=16;fontColor=#205C46;" parent="1" vertex="1">
+          <mxGeometry x="1480" y="128.75" width="560" height="810" as="geometry" />
+        </mxCell>
+        <mxCell id="f-exec" value="JdbcSelectExecutor&#xa;query() → List&lt;T&gt; · findFirst() → Optional&lt;T&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DDEFE5;strokeColor=#5C9B84;fontSize=16;fontStyle=1;" parent="f-execute" vertex="1">
+          <mxGeometry x="45" y="70" width="470" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="f-jdbc" value="JDBC Connection / PreparedStatement&#xa;prepareStatement · setObject · executeQuery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4EF;strokeColor=#5C9B84;fontSize=14;" parent="f-execute" vertex="1">
+          <mxGeometry x="45" y="215" width="470" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="f-rs" value="ResultSet&#xa;current row + column labels" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4EF;strokeColor=#5C9B84;fontSize=14;" parent="f-execute" vertex="1">
+          <mxGeometry x="45" y="350" width="470" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="f-mapper" value="EntityRowMapper&#xa;creates entity; maps scalar fields and explicitly projected to-one relationships" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DDEFE5;strokeColor=#5C9B84;fontSize=14;fontStyle=1;" parent="f-execute" vertex="1">
+          <mxGeometry x="45" y="475" width="470" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f-entity" value="Mapped entity&#xa;Person.department contains Department when a joined row exists" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D4E8DD;strokeColor=#5C9B84;fontSize=14;" parent="f-execute" vertex="1">
+          <mxGeometry x="45" y="620" width="470" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="f-leftjoin" value="Joined labels (p__id / d__name) distinguish same-named columns.&#xa;All-NULL department columns from LEFT JOIN → department remains null." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F7F4;strokeColor=#5C9B84;fontSize=13;" parent="f-execute" vertex="1">
+          <mxGeometry x="45" y="710" width="470" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="fe19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#5C9B84;" parent="f-execute" source="f-exec" target="f-jdbc" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#5C9B84;" parent="f-execute" source="f-jdbc" target="f-rs" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#5C9B84;" parent="f-execute" source="f-rs" target="f-mapper" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#5C9B84;" parent="f-execute" source="f-mapper" target="f-entity" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f-repo" value="Application / Repository&#xa;example: Person2Repository" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEAF7;strokeColor=#829AB1;fontSize=16;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="70" y="200" width="390" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="f-builder" value="SelectQueryBuilder.Builder&#xa;select · from · joins · where · limit · offset" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E9F0F7;strokeColor=#829AB1;fontSize=15;" parent="1" vertex="1">
+          <mxGeometry x="70" y="330" width="390" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="f-select" value="Select record&#xa;immutable query model" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DDEFE5;strokeColor=#5C9B84;fontSize=16;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="70" y="760" width="390" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f-builder-note" value="build() gathers the clauses and expression into one Select" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#52606D;" parent="1" vertex="1">
+          <mxGeometry x="70" y="870" width="390" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="fe1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#6C8EBF;" parent="1" source="f-repo" target="f-builder" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.25;entryY=0;endArrow=block;endFill=1;strokeColor=#829AB1;" parent="1" source="f-clauses" target="f-select" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0;endArrow=block;endFill=1;strokeColor=#829AB1;" parent="1" source="f-expression" target="f-select" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fe7" value="toParameterizedQuery(select)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=block;endFill=1;strokeColor=#D9A441;fontSize=12;" parent="1" source="f-select" target="f-sqr" edge="1">
+          <mxGeometry x="0.194" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fe18" value="execute with connection" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=block;endFill=1;strokeColor=#5C9B84;fontSize=12;" parent="1" source="f-pq" target="f-exec" edge="1">
+          <mxGeometry x="-0.2156" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7tMLI09rFeVVKXCNf1Zj-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;endArrow=block;endFill=1;strokeColor=#829AB1;exitDx=0;exitDy=0;" parent="1" source="f-builder" target="f-clauses" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="211" y="420" as="sourcePoint" />
+            <mxPoint x="210" y="635" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7tMLI09rFeVVKXCNf1Zj-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=1;endArrow=block;endFill=1;strokeColor=#829AB1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="f-builder" target="f-expbuilder" edge="1">
+          <mxGeometry x="0.3081" relative="1" as="geometry">
+            <mxPoint x="390" y="405" as="sourcePoint" />
+            <mxPoint x="390" y="470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7tMLI09rFeVVKXCNf1Zj-5" value="" style="group" parent="1" connectable="0" vertex="1">
+          <mxGeometry x="130" y="970" width="1778" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="f-meta" value="4  ENTITY METADATA (used while rendering and mapping)" style="swimlane;html=1;startSize=38;rounded=1;horizontal=1;fillColor=#F3EFF8;swimlaneFillColor=#FFFFFF;strokeColor=#927FB1;fontStyle=1;fontSize=16;fontColor=#493B67;" parent="7tMLI09rFeVVKXCNf1Zj-5" vertex="1">
+          <mxGeometry width="1778" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="f-resolvers" value="TypeResolver → TableReader&#xa;FieldResolver → ColumnReader / EntityRowMapper" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#927FB1;fontSize=13;" parent="f-meta" vertex="1">
+          <mxGeometry x="749" y="170" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f-entityclass" value="Entity class&#xa;Person · Department" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F1;strokeColor=#927FB1;fontSize=15;fontStyle=1;" parent="7tMLI09rFeVVKXCNf1Zj-5" vertex="1">
+          <mxGeometry x="30" y="60" width="300" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="f-annotations" value="@Table · @Column · @JoinColumn&#xa;@ManyToOne · @OneToOne" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3EFF8;strokeColor=#927FB1;fontSize=14;" parent="7tMLI09rFeVVKXCNf1Zj-5" vertex="1">
+          <mxGeometry x="380" y="60" width="300" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="f-scanners" value="AbstractAnnotationScanner&#xa;TableScanner · ColumnScanner · JoinColumnScanner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3EFF8;strokeColor=#927FB1;fontSize=14;" parent="7tMLI09rFeVVKXCNf1Zj-5" vertex="1">
+          <mxGeometry x="730" y="60" width="340" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="f-metadata" value="TableMetadata · ColumnMetadata&#xa;JoinColumnMetadata" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3EFF8;strokeColor=#927FB1;fontSize=14;" parent="7tMLI09rFeVVKXCNf1Zj-5" vertex="1">
+          <mxGeometry x="1120" y="60" width="300" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="f-caches" value="TypeNameCache&#xa;EntityFieldCache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E3F1;strokeColor=#927FB1;fontSize=14;fontStyle=1;" parent="7tMLI09rFeVVKXCNf1Zj-5" vertex="1">
+          <mxGeometry x="1470" y="60" width="280" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="fm1" style="dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=open;strokeColor=#927FB1;" parent="7tMLI09rFeVVKXCNf1Zj-5" source="f-entityclass" target="f-annotations" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fm2" style="dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=open;strokeColor=#927FB1;" parent="7tMLI09rFeVVKXCNf1Zj-5" source="f-annotations" target="f-scanners" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fm3" style="dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=open;strokeColor=#927FB1;" parent="7tMLI09rFeVVKXCNf1Zj-5" source="f-scanners" target="f-metadata" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fm4" style="dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=open;strokeColor=#927FB1;" parent="7tMLI09rFeVVKXCNf1Zj-5" source="f-metadata" target="f-caches" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fm5" style="dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;endArrow=open;strokeColor=#927FB1;entryDx=0;entryDy=0;" parent="7tMLI09rFeVVKXCNf1Zj-5" source="f-caches" target="f-resolvers" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="uml-model" name="UML - Query Model">
+    <mxGraphModel dx="1740" dy="925" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1740" pageHeight="925" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="uml-model-title" value="Query Model and Clauses" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=26;fontStyle=1;fontColor=#426A8C;" parent="1" vertex="1"><mxGeometry x="50" y="25" width="1200" height="45" as="geometry"/></mxCell>
+        <mxCell id="uml-model-subtitle" value="Class structure and key relationships - related packages are on other UML tabs" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontColor=#52606D;" parent="1" vertex="1"><mxGeometry x="50" y="75" width="1500" height="30" as="geometry"/></mxCell>
+        <mxCell id="uml-model-query" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt; Query&lt;/b&gt;&lt;hr&gt;marker for top-level query models" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-select" value="&lt;b&gt;Select&lt;/b&gt;&lt;hr&gt;columns: List&amp;lt;Column&amp;gt;&lt;br&gt;from: Table&lt;br&gt;joins: List&amp;lt;Join&amp;gt;&lt;br&gt;where: Expression&lt;br&gt;limit / offset" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-insert" value="&lt;b&gt;Insert&lt;/b&gt;&lt;hr&gt;placeholder model" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-column" value="&lt;b&gt;clause.Column&lt;/b&gt;&lt;hr&gt;entityReference: Class&lt;br&gt;tableAlias: String&lt;br&gt;columnsToInclude: List&amp;lt;String&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-table" value="&lt;b&gt;clause.Table&lt;/b&gt;&lt;hr&gt;classReference: Class&lt;br&gt;alias: String" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-join" value="&lt;b&gt;clause.Join&lt;/b&gt;&lt;hr&gt;type: JoinType&lt;br&gt;table: Table&lt;br&gt;on: Expression" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-jointype" value="&lt;b&gt;clause.JoinType&lt;/b&gt;&lt;hr&gt;LEFT / RIGHT / INNER&lt;br&gt;OUTER / NATURAL / CROSS" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-clause" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt; Clause&lt;/b&gt;&lt;hr&gt;marker for query syntax elements" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-aliasable" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt; Aliasable&lt;/b&gt;&lt;hr&gt;marker for clauses with table aliases" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-limit" value="&lt;b&gt;clause.Limit&lt;/b&gt;&lt;hr&gt;limit: int" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-offset" value="&lt;b&gt;clause.Offset&lt;/b&gt;&lt;hr&gt;offset: int" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF1F7;strokeColor=#426A8C;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-model-note" value="Expression is on the separate UML - Expressions page. Select stores these clauses; Join stores its type, table and ON expression." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fontSize=14;fontColor=#334E68;fillColor=#F7F9FB;strokeColor=#426A8C;" parent="1" vertex="1"><mxGeometry x="50" y="840" width="1630" height="55" as="geometry"/></mxCell>
+        <mxCell id="uml-model-edge-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-select" target="uml-model-query"/>
+        <mxCell id="uml-model-edge-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-insert" target="uml-model-query"/>
+        <mxCell id="uml-model-edge-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-column" target="uml-model-clause"/>
+        <mxCell id="uml-model-edge-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-table" target="uml-model-clause"/>
+        <mxCell id="uml-model-edge-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-join" target="uml-model-clause"/>
+        <mxCell id="uml-model-edge-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-limit" target="uml-model-clause"/>
+        <mxCell id="uml-model-edge-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-offset" target="uml-model-clause"/>
+        <mxCell id="uml-model-edge-7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-column" target="uml-model-aliasable"/>
+        <mxCell id="uml-model-edge-8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-table" target="uml-model-aliasable"/>
+        <mxCell id="uml-model-edge-9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;startArrow=diamond;startFill=1;endArrow=none;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-select" target="uml-model-column"/>
+        <mxCell id="uml-model-edge-10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;startArrow=diamond;startFill=1;endArrow=none;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-select" target="uml-model-table"/>
+        <mxCell id="uml-model-edge-11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;startArrow=diamond;startFill=1;endArrow=none;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-select" target="uml-model-join"/>
+        <mxCell id="uml-model-edge-12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;startArrow=diamond;startFill=1;endArrow=none;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-select" target="uml-model-limit"/>
+        <mxCell id="uml-model-edge-13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;startArrow=diamond;startFill=1;endArrow=none;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-model-select" target="uml-model-offset"/>
+        <mxCell id="uml-model-edge-14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-model-join" target="uml-model-jointype"/>
+        <mxCell id="uml-model-edge-15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-model-join" target="uml-model-table"/>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="uml-expressions" name="UML - Expressions">
+    <mxGraphModel dx="1740" dy="1140" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1740" pageHeight="1140" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="uml-expressions-title" value="Expression Tree and Operators" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=26;fontStyle=1;fontColor=#8064A2;" parent="1" vertex="1"><mxGeometry x="50" y="25" width="1200" height="45" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-subtitle" value="Class structure and key relationships - related packages are on other UML tabs" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontColor=#52606D;" parent="1" vertex="1"><mxGeometry x="50" y="75" width="1500" height="30" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-expression" value="&lt;b&gt;&amp;lt;&amp;lt;sealed interface&amp;gt;&amp;gt; Expression&lt;/b&gt;&lt;hr&gt;extends Clause" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-colval" value="&lt;b&gt;Expression.ColValComparison&lt;/b&gt;&lt;hr&gt;column: Column&lt;br&gt;operator: BooleanOperator&lt;br&gt;value: Object" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-colcomp" value="&lt;b&gt;Expression.ColumnComparison&lt;/b&gt;&lt;hr&gt;leftColumn: Column&lt;br&gt;operator: ComparisonOperator&lt;br&gt;rightColumn: Column" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-logical" value="&lt;b&gt;Expression.LogicalExpression&lt;/b&gt;&lt;hr&gt;leftExpression: Expression&lt;br&gt;operator: LogicalOperator&lt;br&gt;rightExpression: Expression" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-not" value="&lt;b&gt;Expression.NotExpression&lt;/b&gt;&lt;hr&gt;expression: Expression" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-bool" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt; PostgresSqlBooleanOperator&lt;/b&gt;&lt;hr&gt;base type for boolean operators" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-comparison" value="&lt;b&gt;ComparisonOperator&lt;/b&gt;&lt;hr&gt;= ? != ? &amp;gt; ? &amp;lt; ? &amp;gt;= ? &amp;lt;=" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="780" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-logicalop" value="&lt;b&gt;LogicalOperator&lt;/b&gt;&lt;hr&gt;AND ? OR" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="780" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-textop" value="&lt;b&gt;TextOperator&lt;/b&gt;&lt;hr&gt;LIKE ? ILIKE ? SIMILAR TO" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="780" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-predicate" value="&lt;b&gt;PredicateOperator&lt;/b&gt;&lt;hr&gt;reserved; requires dedicated expressions" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="780" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-note" value="Predicate operators are enum values but are not rendered as value comparisons. Column and Clause are defined on the Query Model page." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fontSize=14;fontColor=#334E68;fillColor=#F7F9FB;strokeColor=#8064A2;" parent="1" vertex="1"><mxGeometry x="50" y="1055" width="1630" height="55" as="geometry"/></mxCell>
+        <mxCell id="uml-expressions-edge-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-expressions-colval" target="uml-expressions-expression"/>
+        <mxCell id="uml-expressions-edge-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-expressions-colcomp" target="uml-expressions-expression"/>
+        <mxCell id="uml-expressions-edge-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-expressions-logical" target="uml-expressions-expression"/>
+        <mxCell id="uml-expressions-edge-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-expressions-not" target="uml-expressions-expression"/>
+        <mxCell id="uml-expressions-edge-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-expressions-comparison" target="uml-expressions-bool"/>
+        <mxCell id="uml-expressions-edge-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-expressions-logicalop" target="uml-expressions-bool"/>
+        <mxCell id="uml-expressions-edge-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-expressions-textop" target="uml-expressions-bool"/>
+        <mxCell id="uml-expressions-edge-7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-expressions-predicate" target="uml-expressions-bool"/>
+        <mxCell id="uml-expressions-edge-8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-expressions-colval" target="uml-expressions-bool"/>
+        <mxCell id="uml-expressions-edge-9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-expressions-colcomp" target="uml-expressions-comparison"/>
+        <mxCell id="uml-expressions-edge-10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-expressions-logical" target="uml-expressions-logicalop"/>
+        <mxCell id="uml-expressions-edge-11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-expressions-logical" target="uml-expressions-expression"/>
+        <mxCell id="uml-expressions-edge-12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-expressions-not" target="uml-expressions-expression"/>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="uml-builder-sql" name="UML - Builder and SQL">
+    <mxGraphModel dx="1740" dy="1140" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1740" pageHeight="1140" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="uml-builder-sql-title" value="Builders and SQL Rendering" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=26;fontStyle=1;fontColor=#B07D32;" parent="1" vertex="1"><mxGeometry x="50" y="25" width="1200" height="45" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-subtitle" value="Class structure and key relationships - related packages are on other UML tabs" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontColor=#52606D;" parent="1" vertex="1"><mxGeometry x="50" y="75" width="1500" height="30" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-sqb" value="&lt;b&gt;SelectQueryBuilder&lt;/b&gt;&lt;hr&gt;static builder(): Builder" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-builder" value="&lt;b&gt;SelectQueryBuilder.Builder&lt;/b&gt;&lt;hr&gt;select ? from ? joins&lt;br&gt;where ? limit ? offset&lt;br&gt;build(): Select" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-expbuilder" value="&lt;b&gt;ExpressionBuilder&lt;/b&gt;&lt;hr&gt;where ? and ? or ? not&lt;br&gt;append / build Expression" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-condition" value="&lt;b&gt;ConditionBuilder&lt;/b&gt;&lt;hr&gt;value and column comparisons" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-queryreader" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt; QueryReader&amp;lt;Select&amp;gt;&lt;/b&gt;&lt;hr&gt;query-level rendering API" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-selectreader" value="&lt;b&gt;SelectQueryReader&lt;/b&gt;&lt;hr&gt;validates and renders Select" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-clausereader" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt; ClauseReader&amp;lt;T&amp;gt;&lt;/b&gt;&lt;hr&gt;read(clause): String" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-clauseexpr" value="&lt;b&gt;ClauseWithExpression&lt;/b&gt;&lt;hr&gt;ON_CLAUSE ? WHERE_CLAUSE" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-tablereader" value="&lt;b&gt;TableReader&lt;/b&gt;&lt;hr&gt;renders mapped table + alias" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-columnreader" value="&lt;b&gt;ColumnReader&lt;/b&gt;&lt;hr&gt;renders mapped columns" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-joinreader" value="&lt;b&gt;JoinReader&lt;/b&gt;&lt;hr&gt;renders JOIN and ON fragment" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-expressionreader" value="&lt;b&gt;ExpressionReader&lt;/b&gt;&lt;hr&gt;renders expression + ordered values" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-parameterized" value="&lt;b&gt;ParameterizedQuery&lt;/b&gt;&lt;hr&gt;sql: String&lt;br&gt;parameters: List&amp;lt;Object&amp;gt;&lt;br&gt;prepare(Connection)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="780" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-fragment" value="&lt;b&gt;SqlFragment&lt;/b&gt;&lt;hr&gt;SQL fragment + parameters" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="780" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-identifier" value="&lt;b&gt;SqlIdentifier&lt;/b&gt;&lt;hr&gt;quotes SQL identifiers" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="780" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-queryexception" value="&lt;b&gt;QueryException&lt;/b&gt;&lt;hr&gt;invalid query / metadata error" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#FBF3E4;strokeColor=#B07D32;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="780" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-note" value="The builder and readers use query model types on other UML pages. SelectQueryReader returns SQL and values; it does not execute JDBC." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fontSize=14;fontColor=#334E68;fillColor=#F7F9FB;strokeColor=#B07D32;" parent="1" vertex="1"><mxGeometry x="50" y="1055" width="1630" height="55" as="geometry"/></mxCell>
+        <mxCell id="uml-builder-sql-edge-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;startArrow=diamond;startFill=1;endArrow=none;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-builder-sql-builder" target="uml-builder-sql-sqb"/>
+        <mxCell id="uml-builder-sql-edge-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-builder" target="uml-builder-sql-expbuilder"/>
+        <mxCell id="uml-builder-sql-edge-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-expbuilder" target="uml-builder-sql-condition"/>
+        <mxCell id="uml-builder-sql-edge-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-builder-sql-selectreader" target="uml-builder-sql-queryreader"/>
+        <mxCell id="uml-builder-sql-edge-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-builder-sql-tablereader" target="uml-builder-sql-clausereader"/>
+        <mxCell id="uml-builder-sql-edge-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-builder-sql-columnreader" target="uml-builder-sql-clausereader"/>
+        <mxCell id="uml-builder-sql-edge-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-builder-sql-joinreader" target="uml-builder-sql-clausereader"/>
+        <mxCell id="uml-builder-sql-edge-7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-builder-sql-expressionreader" target="uml-builder-sql-clausereader"/>
+        <mxCell id="uml-builder-sql-edge-8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-selectreader" target="uml-builder-sql-tablereader"/>
+        <mxCell id="uml-builder-sql-edge-9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-selectreader" target="uml-builder-sql-columnreader"/>
+        <mxCell id="uml-builder-sql-edge-10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-selectreader" target="uml-builder-sql-joinreader"/>
+        <mxCell id="uml-builder-sql-edge-11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-selectreader" target="uml-builder-sql-expressionreader"/>
+        <mxCell id="uml-builder-sql-edge-12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-selectreader" target="uml-builder-sql-parameterized"/>
+        <mxCell id="uml-builder-sql-edge-13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-joinreader" target="uml-builder-sql-tablereader"/>
+        <mxCell id="uml-builder-sql-edge-14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-joinreader" target="uml-builder-sql-expressionreader"/>
+        <mxCell id="uml-builder-sql-edge-15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-expressionreader" target="uml-builder-sql-columnreader"/>
+        <mxCell id="uml-builder-sql-edge-16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-joinreader" target="uml-builder-sql-fragment"/>
+        <mxCell id="uml-builder-sql-edge-17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-expressionreader" target="uml-builder-sql-fragment"/>
+        <mxCell id="uml-builder-sql-edge-18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-expressionreader" target="uml-builder-sql-clauseexpr"/>
+        <mxCell id="uml-builder-sql-edge-19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-columnreader" target="uml-builder-sql-identifier"/>
+        <mxCell id="uml-builder-sql-edge-20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-tablereader" target="uml-builder-sql-identifier"/>
+        <mxCell id="uml-builder-sql-edge-21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-builder-sql-selectreader" target="uml-builder-sql-queryexception"/>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="uml-jdbc-reflection" name="UML - JDBC and Reflection">
+    <mxGraphModel dx="1740" dy="925" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1740" pageHeight="925" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="uml-jdbc-reflection-title" value="JDBC Execution and Reflection" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=26;fontStyle=1;fontColor=#4E8A6A;" parent="1" vertex="1"><mxGeometry x="50" y="25" width="1200" height="45" as="geometry"/></mxCell>
+        <mxCell id="uml-jdbc-reflection-subtitle" value="Class structure and key relationships - related packages are on other UML tabs" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontColor=#52606D;" parent="1" vertex="1"><mxGeometry x="50" y="75" width="1500" height="30" as="geometry"/></mxCell>
+        <mxCell id="uml-jdbc-reflection-executor" value="&lt;b&gt;JdbcSelectExecutor&lt;/b&gt;&lt;hr&gt;query(): List&amp;lt;T&amp;gt;&lt;br&gt;findFirst(): Optional&amp;lt;T&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF4EF;strokeColor=#4E8A6A;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-jdbc-reflection-mapper" value="&lt;b&gt;EntityRowMapper&lt;/b&gt;&lt;hr&gt;ResultSet + Class&amp;lt;T&amp;gt; ? entity&lt;br&gt;scalar + explicit to-one mapping" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF4EF;strokeColor=#4E8A6A;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-jdbc-reflection-resolver" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt; Resolver&amp;lt;T&amp;gt;&lt;/b&gt;&lt;hr&gt;resolve(Class): T" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF4EF;strokeColor=#4E8A6A;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-jdbc-reflection-fieldresolver" value="&lt;b&gt;FieldResolver&lt;/b&gt;&lt;hr&gt;resolves entity fields" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF4EF;strokeColor=#4E8A6A;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-jdbc-reflection-typeresolver" value="&lt;b&gt;TypeResolver&lt;/b&gt;&lt;hr&gt;resolves table names" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF4EF;strokeColor=#4E8A6A;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-jdbc-reflection-fieldcache" value="&lt;b&gt;EntityFieldCache&lt;/b&gt;&lt;hr&gt;caches reflected entity fields" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF4EF;strokeColor=#4E8A6A;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-jdbc-reflection-namecache" value="&lt;b&gt;TypeNameCache&lt;/b&gt;&lt;hr&gt;caches mapped table names" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EAF4EF;strokeColor=#4E8A6A;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-jdbc-reflection-note" value="JdbcSelectExecutor uses SelectQueryReader and ParameterizedQuery (Builder and SQL page), then passes rows to EntityRowMapper. JDBC Connection, PreparedStatement and ResultSet are JDK types." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fontSize=14;fontColor=#334E68;fillColor=#F7F9FB;strokeColor=#4E8A6A;" parent="1" vertex="1"><mxGeometry x="50" y="840" width="1630" height="55" as="geometry"/></mxCell>
+        <mxCell id="uml-jdbc-reflection-edge-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-jdbc-reflection-fieldresolver" target="uml-jdbc-reflection-resolver"/>
+        <mxCell id="uml-jdbc-reflection-edge-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-jdbc-reflection-typeresolver" target="uml-jdbc-reflection-resolver"/>
+        <mxCell id="uml-jdbc-reflection-edge-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-jdbc-reflection-fieldresolver" target="uml-jdbc-reflection-fieldcache"/>
+        <mxCell id="uml-jdbc-reflection-edge-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-jdbc-reflection-typeresolver" target="uml-jdbc-reflection-namecache"/>
+        <mxCell id="uml-jdbc-reflection-edge-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-jdbc-reflection-mapper" target="uml-jdbc-reflection-fieldcache"/>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="uml-annotations" name="UML - Annotations">
+    <mxGraphModel dx="1740" dy="925" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1740" pageHeight="925" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="uml-annotations-title" value="Entity Annotations and Scanners" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=26;fontStyle=1;fontColor=#8064A2;" parent="1" vertex="1"><mxGeometry x="50" y="25" width="1200" height="45" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-subtitle" value="Class structure and key relationships - related packages are on other UML tabs" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontColor=#52606D;" parent="1" vertex="1"><mxGeometry x="50" y="75" width="1500" height="30" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-tableann" value="&lt;b&gt;@Table&lt;/b&gt;&lt;hr&gt;name ? schema" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-columnann" value="&lt;b&gt;@Column&lt;/b&gt;&lt;hr&gt;name ? nullable ? unique" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-joinann" value="&lt;b&gt;@JoinColumn&lt;/b&gt;&lt;hr&gt;name ? referencedColumnName" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-fetch" value="&lt;b&gt;FetchType&lt;/b&gt;&lt;hr&gt;EAGER ? LAZY" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-manytoone" value="&lt;b&gt;@ManyToOne&lt;/b&gt;&lt;hr&gt;fetch: FetchType" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-onetoone" value="&lt;b&gt;@OneToOne&lt;/b&gt;&lt;hr&gt;fetch: FetchType" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-onetomany" value="&lt;b&gt;@OneToMany&lt;/b&gt;&lt;hr&gt;fetch: FetchType" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-manytomany" value="&lt;b&gt;@ManyToMany&lt;/b&gt;&lt;hr&gt;fetch: FetchType" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-abstractscanner" value="&lt;b&gt;AbstractAnnotationScanner&amp;lt;T,R&amp;gt;&lt;/b&gt;&lt;hr&gt;caches scan results" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-tablescanner" value="&lt;b&gt;TableScanner&lt;/b&gt;&lt;hr&gt;reads @Table" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-columnscanner" value="&lt;b&gt;ColumnScanner&lt;/b&gt;&lt;hr&gt;reads @Column" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-joinscanner" value="&lt;b&gt;JoinColumnScanner&lt;/b&gt;&lt;hr&gt;reads @JoinColumn" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#F1ECF7;strokeColor=#8064A2;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="565" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-note" value="Scanners return metadata value objects shown on the Metadata and Utilities page. Relationship annotations are applied to entity fields." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fontSize=14;fontColor=#334E68;fillColor=#F7F9FB;strokeColor=#8064A2;" parent="1" vertex="1"><mxGeometry x="50" y="840" width="1630" height="55" as="geometry"/></mxCell>
+        <mxCell id="uml-annotations-edge-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-annotations-tablescanner" target="uml-annotations-abstractscanner"/>
+        <mxCell id="uml-annotations-edge-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-annotations-columnscanner" target="uml-annotations-abstractscanner"/>
+        <mxCell id="uml-annotations-edge-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-annotations-joinscanner" target="uml-annotations-abstractscanner"/>
+        <mxCell id="uml-annotations-edge-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-annotations-tablescanner" target="uml-annotations-tableann"/>
+        <mxCell id="uml-annotations-edge-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-annotations-columnscanner" target="uml-annotations-columnann"/>
+        <mxCell id="uml-annotations-edge-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-annotations-joinscanner" target="uml-annotations-joinann"/>
+        <mxCell id="uml-annotations-edge-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-annotations-manytoone" target="uml-annotations-fetch"/>
+        <mxCell id="uml-annotations-edge-7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-annotations-onetoone" target="uml-annotations-fetch"/>
+        <mxCell id="uml-annotations-edge-8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-annotations-onetomany" target="uml-annotations-fetch"/>
+        <mxCell id="uml-annotations-edge-9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=open;strokeColor=#718096;strokeWidth=1.2;" parent="1" edge="1" source="uml-annotations-manytomany" target="uml-annotations-fetch"/>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="uml-metadata-utils" name="UML - Metadata and Utilities">
+    <mxGraphModel dx="1740" dy="710" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1740" pageHeight="710" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="uml-metadata-utils-title" value="Metadata Values and Utilities" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=26;fontStyle=1;fontColor=#6E7F91;" parent="1" vertex="1"><mxGeometry x="50" y="25" width="1200" height="45" as="geometry"/></mxCell>
+        <mxCell id="uml-metadata-utils-subtitle" value="Class structure and key relationships - related packages are on other UML tabs" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontColor=#52606D;" parent="1" vertex="1"><mxGeometry x="50" y="75" width="1500" height="30" as="geometry"/></mxCell>
+        <mxCell id="uml-metadata-utils-annotationmetadata" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt; AnnotationMetadata&lt;/b&gt;&lt;hr&gt;NONE sentinel for absent metadata" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EEF2F5;strokeColor=#6E7F91;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-metadata-utils-tablemetadata" value="&lt;b&gt;TableMetadata&lt;/b&gt;&lt;hr&gt;name ? schema" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EEF2F5;strokeColor=#6E7F91;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-metadata-utils-columnmetadata" value="&lt;b&gt;ColumnMetadata&lt;/b&gt;&lt;hr&gt;name ? nullable ? unique" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EEF2F5;strokeColor=#6E7F91;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-metadata-utils-joinmetadata" value="&lt;b&gt;JoinColumnMetadata&lt;/b&gt;&lt;hr&gt;local + referenced column names" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EEF2F5;strokeColor=#6E7F91;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="1310" y="135" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-metadata-utils-textutils" value="&lt;b&gt;TextUtils&lt;/b&gt;&lt;hr&gt;camelCase ? snake_case" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EEF2F5;strokeColor=#6E7F91;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="50" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-metadata-utils-listutils" value="&lt;b&gt;ListUtils&lt;/b&gt;&lt;hr&gt;immutable list snapshots" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EEF2F5;strokeColor=#6E7F91;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="470" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-metadata-utils-main" value="&lt;b&gt;Main&lt;/b&gt;&lt;hr&gt;minimal application entry point" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fontSize=16;fontColor=#243B53;fillColor=#EEF2F5;strokeColor=#6E7F91;strokeWidth=1.5;" parent="1" vertex="1"><mxGeometry x="890" y="350" width="370" height="155" as="geometry"/></mxCell>
+        <mxCell id="uml-metadata-utils-note" value="The three metadata records are returned by scanners on the Annotations page. TextUtils and ListUtils are used by query and mapping classes." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fontSize=14;fontColor=#334E68;fillColor=#F7F9FB;strokeColor=#6E7F91;" parent="1" vertex="1"><mxGeometry x="50" y="625" width="1630" height="55" as="geometry"/></mxCell>
+        <mxCell id="uml-metadata-utils-edge-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-metadata-utils-tablemetadata" target="uml-metadata-utils-annotationmetadata"/>
+        <mxCell id="uml-metadata-utils-edge-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-metadata-utils-columnmetadata" target="uml-metadata-utils-annotationmetadata"/>
+        <mxCell id="uml-metadata-utils-edge-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;endArrow=block;endFill=0;strokeColor=#52677D;strokeWidth=1.5;" parent="1" edge="1" source="uml-metadata-utils-joinmetadata" target="uml-metadata-utils-annotationmetadata"/>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

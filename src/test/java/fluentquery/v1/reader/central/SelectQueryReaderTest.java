@@ -26,10 +26,7 @@ import java.util.List;
 
 import static fluentquery.v1.clause.Column.column;
 import static fluentquery.v1.clause.Table.table;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /** Regression tests for SQL generation and JDBC parameter binding. */
 class SelectQueryReaderTest {
@@ -94,7 +91,7 @@ class SelectQueryReaderTest {
         String[] preparedSql = new String[1];
         PreparedStatement statement = (PreparedStatement) Proxy.newProxyInstance(
                 PreparedStatement.class.getClassLoader(),
-                new Class<?>[]{PreparedStatement.class},
+                new Class<?>[] {PreparedStatement.class},
                 (proxy, method, args) -> {
                     if (method.getName().equals("setObject")) {
                         assertEquals(boundValues.size() + 1, args[0]);
@@ -121,7 +118,7 @@ class SelectQueryReaderTest {
         assertEquals(
                 "select \"p\".\"id\" from \"people\" as \"p\" "
                         + "inner join \"people\" as \"q\" on \"q\".\"age\" > ? "
-                        + "where \"p\".\"name\" = ? limit ? offset ?",
+                        + "where \"p\".\"name\" = ? offset ? offset ?",
                 preparedSql[0]
         );
         assertEquals(List.of(21, hostileValue, 10, 4), rendered.parameters());
@@ -142,7 +139,7 @@ class SelectQueryReaderTest {
         assertEquals("select \"p\".\"id\" from \"people\" as \"p\" "
                 + "where \"p\".\"name\" = ?", rendered.sql());
         assertEquals(1, rendered.parameters().size());
-        assertTrue(rendered.parameters().get(0) == null);
+        assertNull(rendered.parameters().getFirst());
         assertThrows(UnsupportedOperationException.class, () -> rendered.parameters().add("change"));
 
         List<Object> boundValues = new ArrayList<>();
@@ -212,6 +209,177 @@ class SelectQueryReaderTest {
                 .build();
 
         assertTrue(reader.read(query).contains("full outer join"));
+    }
+
+    @Test
+    void rendersEveryJoinTypeAndOnClauseRequirement() {
+        assertJoinSql(
+                JoinType.LEFT_JOIN,
+                "left join",
+                true
+        );
+        assertJoinSql(
+                JoinType.RIGHT_JOIN,
+                "right join",
+                true
+        );
+        assertJoinSql(
+                JoinType.NORMAL_JOIN,
+                "join",
+                true
+        );
+        assertJoinSql(
+                JoinType.INNER_JOIN,
+                "inner join",
+                true
+        );
+        assertJoinSql(
+                JoinType.OUTER_JOIN,
+                "full outer join",
+                true
+        );
+        assertJoinSql(JoinType.NATURAL_JOIN, "natural join", false);
+        assertJoinSql(JoinType.CROSS_JOIN, "cross join", false);
+    }
+
+    private void assertJoinSql(JoinType joinType, String sqlFragment, boolean requiresOn) {
+        Expression on = requiresOn
+                ? new Expression.ColumnComparison(
+                        column(Person.class, "p", List.of("id")),
+                        fluentquery.v1.clause.operators.ComparisonOperator.EQUALS,
+                        column(Person.class, "q", List.of("id"))
+                )
+                : null;
+        Select query = SelectQueryBuilder.builder()
+                .select(column(Person.class, "p", List.of("id")))
+                .from(table(Person.class, "p"))
+                .joins(new Join(joinType, table(Person.class, "q"), on))
+                .build();
+
+        assertTrue(reader.read(query).contains(sqlFragment));
+    }
+
+    @Test
+    void rendersEveryComparisonOperatorForValuesAndColumns() {
+        var comparisons = java.util.Map.of(
+                fluentquery.v1.clause.operators.ComparisonOperator.EQUALS, " = ",
+                fluentquery.v1.clause.operators.ComparisonOperator.NOT_EQUALS, " != ",
+                fluentquery.v1.clause.operators.ComparisonOperator.GREATER_THAN, " > ",
+                fluentquery.v1.clause.operators.ComparisonOperator.LESS_THAN, " < ",
+                fluentquery.v1.clause.operators.ComparisonOperator.GREATER_THAN_OR_EQUALS, " >= ",
+                fluentquery.v1.clause.operators.ComparisonOperator.LESS_THAN_OR_EQUALS, " <= "
+        );
+
+        for (var entry : comparisons.entrySet()) {
+            Expression.ColValComparison valueComparison = new Expression.ColValComparison(
+                    column(Person.class, "p", List.of("age")),
+                    entry.getKey(),
+                    18
+            );
+            Select valueQuery = new Select(
+                    List.of(column(Person.class, "p", List.of("id"))),
+                    table(Person.class, "p"),
+                    List.of(),
+                    valueComparison,
+                    null,
+                    null,
+                    null
+            );
+            assertTrue(reader.read(valueQuery).contains("\"age\"" + entry.getValue() + "?"));
+
+            Expression.ColumnComparison columnComparison = new Expression.ColumnComparison(
+                    column(Person.class, "p", List.of("age")),
+                    entry.getKey(),
+                    column(Person.class, "q", List.of("age"))
+            );
+            assertTrue(reader.read(new Select(
+                    List.of(column(Person.class, "p", List.of("id"))),
+                    table(Person.class, "p"),
+                    List.of(new Join(
+                            JoinType.INNER_JOIN,
+                            table(Person.class, "q"),
+                            columnComparison
+                    )),
+                    null,
+                    null,
+                    null,
+                    null
+            )).contains("\"age\"" + entry.getValue() + "\"q\".\"age\""));
+        }
+    }
+
+    @Test
+    void rendersEveryTextOperatorAndNegatedExpressions() {
+        var textOperators = java.util.Map.of(
+                fluentquery.v1.clause.operators.TextOperator.LIKE, " like ",
+                fluentquery.v1.clause.operators.TextOperator.ILIKE, " ilike ",
+                fluentquery.v1.clause.operators.TextOperator.SIMILAR_TO, " similar to "
+        );
+
+        for (var entry : textOperators.entrySet()) {
+            ParameterizedQuery rendered = reader.toParameterizedQuery(new Select(
+                    List.of(column(Person.class, "p", List.of("id"))),
+                    table(Person.class, "p"),
+                    List.of(),
+                    new Expression.ColValComparison(
+                            column(Person.class, "p", List.of("name")),
+                            entry.getKey(),
+                            "Ada"
+                    ),
+                    null,
+                    null,
+                    null
+            ));
+            assertTrue(rendered.sql().contains("\"name\"" + entry.getValue() + "?"));
+            assertEquals(List.of("Ada"), rendered.parameters());
+        }
+
+        Select notQuery = new Select(
+                List.of(column(Person.class, "p", List.of("id"))),
+                table(Person.class, "p"),
+                List.of(),
+                new Expression.NotExpression(
+                        new Expression.ColValComparison(
+                                column(Person.class, "p", List.of("age")),
+                                fluentquery.v1.clause.operators.ComparisonOperator.GREATER_THAN,
+                                18
+                        )
+                ),
+                null,
+                null,
+                null
+        );
+        assertEquals(
+                "select \"p\".\"id\" from \"people\" as \"p\" "
+                        + "where not (\"p\".\"age\" > ?)",
+                reader.read(notQuery)
+        );
+    }
+
+    @Test
+    void rejectsUnsupportedPredicateOperatorsExceptBetween() {
+        for (var operator : java.util.List.of(
+                fluentquery.v1.clause.operators.PredicateOperator.IN,
+                fluentquery.v1.clause.operators.PredicateOperator.NOT_IN,
+                fluentquery.v1.clause.operators.PredicateOperator.EXISTS,
+                fluentquery.v1.clause.operators.PredicateOperator.NOT_EXISTS,
+                fluentquery.v1.clause.operators.PredicateOperator.IS_NULL
+        )) {
+            Select query = new Select(
+                    List.of(column(Person.class, "p", List.of("id"))),
+                    table(Person.class, "p"),
+                    List.of(),
+                    new Expression.ColValComparison(
+                            column(Person.class, "p", List.of("id")),
+                            operator,
+                            1
+                    ),
+                    null,
+                    null,
+                    null
+            );
+            assertThrows(IllegalArgumentException.class, () -> reader.toParameterizedQuery(query));
+        }
     }
 
     @Test

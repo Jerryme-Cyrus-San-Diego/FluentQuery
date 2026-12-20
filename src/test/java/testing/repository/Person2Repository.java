@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import testing.Department;
 import testing.Person;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
@@ -18,6 +19,7 @@ import java.util.Optional;
 import static fluentquery.v1.clause.Column.column;
 import static fluentquery.v1.clause.Join.join;
 import static fluentquery.v1.clause.Table.table;
+import static testing.DbConn.conn;
 
 /** Repository that executes a person lookup using the configured SELECT reader. */
 @RequiredArgsConstructor
@@ -28,14 +30,19 @@ public class Person2Repository {
     /** Returns the person with the given ID, or empty when no matching row exists. */
     public Optional<Person> getPersonById(Long id) {
         Objects.requireNonNull(id, "Person ID cannot be null");
-        Select select = queryById(id);
-        JdbcSelectExecutor executor = new JdbcSelectExecutor(selectQueryReader, new EntityRowMapper());
-
-        try (var connection = testing.DbConn.conn()) {
-            return executor.findFirst(connection, select, Person.class);
+        try (var connection = conn()) {
+            return getPersonById(connection, id);
         } catch (SQLException exception) {
             throw new IllegalStateException("Failed to query person with ID " + id, exception);
         }
+    }
+
+    Optional<Person> getPersonById(Connection connection, Long id) throws SQLException {
+        Objects.requireNonNull(connection, "Connection cannot be null");
+        Objects.requireNonNull(id, "Person ID cannot be null");
+        Select select = queryById(id);
+        JdbcSelectExecutor executor = new JdbcSelectExecutor(selectQueryReader, new EntityRowMapper());
+        return executor.findFirst(connection, select, Person.class);
     }
 
     Select queryById(Long id) {
