@@ -96,7 +96,6 @@ query generation.
 
 | Type | Role |
 |---|---|
-| `reader.reflect.Resolver` | Strategy interface for resolving entity-class metadata. |
 | `reader.reflect.FieldResolver` | Resolves entity fields and field/column caches. |
 | `reader.reflect.TypeResolver` | Resolves entity classes to table names. |
 | `reader.reflect.cache.EntityFieldCache` | Caches reflected fields and their mapped column names. |

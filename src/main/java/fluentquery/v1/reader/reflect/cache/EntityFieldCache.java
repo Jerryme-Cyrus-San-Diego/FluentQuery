@@ -71,15 +71,6 @@ public class EntityFieldCache {
         });
     }
 
-    /** Returns an immutable snapshot of cached Java-field-name mappings. */
-    public static Map<Class<?>, Map<String, Field>> getFieldNameCache() {
-        return Map.copyOf(FIELD_NAME_CACHE);
-    }
-
-    private static String resolveFieldName(Field field) {
-        return camelCaseToSnakeCase(field.getName());
-    }
-
     private static boolean isExcludedField(Field field) {
         return Modifier.isStatic(field.getModifiers())
                 || field.isSynthetic()
