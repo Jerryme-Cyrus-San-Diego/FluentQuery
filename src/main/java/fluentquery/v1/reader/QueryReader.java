@@ -1,7 +1,6 @@
-package fluentquery.v1.reader.central;
+package fluentquery.v1.reader;
 
-import fluentquery.v1.models.Query;
-import fluentquery.v1.reader.ClauseReader;
+import fluentquery.v1.clause.Query;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

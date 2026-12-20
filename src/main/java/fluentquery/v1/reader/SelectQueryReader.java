@@ -1,15 +1,10 @@
-package fluentquery.v1.reader.central;
+package fluentquery.v1.reader;
 
 import fluentquery.v1.builder.QueryException;
 import fluentquery.v1.clause.Column;
 import fluentquery.v1.clause.Expression;
 import fluentquery.v1.clause.Join;
-import fluentquery.v1.models.Select;
-import fluentquery.v1.reader.ColumnReader;
-import fluentquery.v1.reader.ExpressionReader;
-import fluentquery.v1.reader.JoinReader;
-import fluentquery.v1.reader.SqlFragment;
-import fluentquery.v1.reader.TableReader;
+import fluentquery.v1.clause.Select;
 import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;

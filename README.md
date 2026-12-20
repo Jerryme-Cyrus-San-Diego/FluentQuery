@@ -3,6 +3,8 @@
 FluentQuery is an early-stage Java 21 library for building PostgreSQL `SELECT`
 statements from immutable query models and entity annotations. It renders SQL
 and keeps user-supplied values separate for JDBC prepared-statement binding.
+Query types live in `clause`, SQL rendering in `reader`, and JDBC execution and
+row mapping in `execution`.
 
 ## Requirements
 

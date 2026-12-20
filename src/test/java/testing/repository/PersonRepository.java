@@ -3,9 +3,9 @@ package testing.repository;
 import fluentquery.v1.builder.SelectQueryBuilder;
 import fluentquery.v1.clause.Join;
 import fluentquery.v1.clause.JoinType;
-import fluentquery.v1.models.Select;
-import fluentquery.v1.reader.central.ParameterizedQuery;
-import fluentquery.v1.reader.central.SelectQueryReader;
+import fluentquery.v1.clause.Select;
+import fluentquery.v1.reader.ParameterizedQuery;
+import fluentquery.v1.reader.SelectQueryReader;
 import testing.Department;
 import testing.Person;
 

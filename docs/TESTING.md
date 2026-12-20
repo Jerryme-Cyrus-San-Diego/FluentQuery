@@ -11,6 +11,11 @@ Run all unit tests from the project root:
 mvn test
 ```
 
+Query models and clauses are in `fluentquery.v1.clause`; SQL readers and
+parameterized query values are in `fluentquery.v1.reader`; JDBC execution and
+row mapping are in `fluentquery.v1.execution` and
+`fluentquery.v1.execution.mapping`. Tests follow those package boundaries.
+
 Generate the API documentation with:
 
 ```shell

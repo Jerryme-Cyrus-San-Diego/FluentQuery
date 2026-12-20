@@ -1,12 +1,14 @@
-package fluentquery.v1.reader.central;
+package fluentquery.v1.execution;
 
 import fluentquery.v1.builder.SelectQueryBuilder;
+import fluentquery.v1.clause.Select;
 import fluentquery.v1.clause.JoinType;
 import fluentquery.v1.reader.ColumnReader;
 import fluentquery.v1.reader.ExpressionReader;
 import fluentquery.v1.reader.JoinReader;
+import fluentquery.v1.reader.SelectQueryReader;
 import fluentquery.v1.reader.TableReader;
-import fluentquery.v1.reader.mapping.EntityRowMapper;
+import fluentquery.v1.execution.mapping.EntityRowMapper;
 import fluentquery.v1.reader.reflect.FieldResolver;
 import fluentquery.v1.reader.reflect.TypeResolver;
 import org.junit.jupiter.api.BeforeEach;
@@ -145,7 +147,7 @@ class JdbcSelectExecutorTest {
         assertNull(fieldValue(person, "department"));
     }
 
-    private static fluentquery.v1.models.Select query() {
+    private static Select query() {
         return SelectQueryBuilder.builder()
                 .select(column(Person.class, "p", List.of("id", "name")))
                 .from(table(Person.class, "p"))

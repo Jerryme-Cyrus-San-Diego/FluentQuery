@@ -1,12 +1,12 @@
 import fluentquery.v1.builder.SelectQueryBuilder;
 import fluentquery.v1.clause.Column;
 import fluentquery.v1.clause.Table;
-import fluentquery.v1.models.Select;
+import fluentquery.v1.clause.Select;
 import fluentquery.v1.reader.ColumnReader;
 import fluentquery.v1.reader.ExpressionReader;
 import fluentquery.v1.reader.JoinReader;
 import fluentquery.v1.reader.TableReader;
-import fluentquery.v1.reader.central.SelectQueryReader;
+import fluentquery.v1.reader.SelectQueryReader;
 import fluentquery.v1.reader.reflect.FieldResolver;
 import fluentquery.v1.reader.reflect.TypeResolver;
 import testing.Person;

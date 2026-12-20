@@ -1,6 +1,4 @@
-package fluentquery.v1.models;
-
-import fluentquery.v1.clause.*;
+package fluentquery.v1.clause;
 
 import java.util.List;
 

@@ -1,7 +1,9 @@
-package fluentquery.v1.reader.central;
+package fluentquery.v1.execution;
 
-import fluentquery.v1.models.Select;
-import fluentquery.v1.reader.mapping.EntityRowMapper;
+import fluentquery.v1.clause.Select;
+import fluentquery.v1.execution.mapping.EntityRowMapper;
+import fluentquery.v1.reader.ParameterizedQuery;
+import fluentquery.v1.reader.SelectQueryReader;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

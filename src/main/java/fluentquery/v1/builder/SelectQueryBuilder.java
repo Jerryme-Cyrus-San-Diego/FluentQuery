@@ -2,7 +2,6 @@ package fluentquery.v1.builder;
 
 import fluentquery.v1.clause.*;
 import fluentquery.v1.clause.JoinType;
-import fluentquery.v1.models.Select;
 
 import java.util.ArrayList;
 import java.util.Arrays;

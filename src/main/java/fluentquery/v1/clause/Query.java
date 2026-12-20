@@ -1,6 +1,4 @@
-package fluentquery.v1.models;
-
-import fluentquery.v1.clause.Clause;
+package fluentquery.v1.clause;
 
 /** Common marker for top-level query models accepted by query readers. */
 public interface Query extends Clause {

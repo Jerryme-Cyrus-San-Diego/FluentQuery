@@ -2,10 +2,10 @@ package testing.repository;
 
 import fluentquery.v1.builder.SelectQueryBuilder;
 import fluentquery.v1.clause.JoinType;
-import fluentquery.v1.models.Select;
-import fluentquery.v1.reader.central.JdbcSelectExecutor;
-import fluentquery.v1.reader.central.SelectQueryReader;
-import fluentquery.v1.reader.mapping.EntityRowMapper;
+import fluentquery.v1.clause.Select;
+import fluentquery.v1.execution.JdbcSelectExecutor;
+import fluentquery.v1.execution.mapping.EntityRowMapper;
+import fluentquery.v1.reader.SelectQueryReader;
 import lombok.RequiredArgsConstructor;
 import testing.Department;
 import testing.Person;

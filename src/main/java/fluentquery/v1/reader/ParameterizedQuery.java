@@ -1,4 +1,4 @@
-package fluentquery.v1.reader.central;
+package fluentquery.v1.reader;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

@@ -38,7 +38,7 @@ documentation in place.
 Relationship annotations and schema metadata are not currently consumed by
 query generation.
 
-## Query builders and models
+## Query builders and query clauses
 
 | Type | Role |
 |---|---|
@@ -47,9 +47,9 @@ query generation.
 | `builder.ExpressionBuilder` | Builds logical and negated expression trees. |
 | `builder.ConditionBuilder` | Adds a value or column comparison for a selected column. |
 | `builder.QueryException` | Reports invalid query structure or unresolved metadata. |
-| `models.Query` | Marker interface for top-level query models. |
-| `models.Select` | Immutable model of a SELECT statement. |
-| `models.Insert` | Empty placeholder; INSERT support is not implemented. |
+| `clause.Query` | Marker interface for top-level query clauses. |
+| `clause.Select` | Immutable model of a SELECT statement. |
+| `clause.Insert` | Empty placeholder; INSERT support is not implemented. |
 
 ## Query clauses and operators
 
@@ -86,11 +86,11 @@ query generation.
 | `reader.JoinReader` | Renders joins and carries ON-expression parameters. |
 | `reader.SqlFragment` | Immutable SQL fragment and its ordered parameter values. |
 | `reader.SqlIdentifier` | Quotes a single PostgreSQL identifier. |
-| `reader.central.QueryReader` | Query-level contract for SQL, parameter values, and JDBC preparation. |
-| `reader.central.SelectQueryReader` | Renders SELECT models, joins, predicates, and pagination, validating column aliases and mapped entity types. |
-| `reader.central.ParameterizedQuery` | Immutable SQL/value pair with a JDBC `PreparedStatement` helper. |
-| `reader.central.JdbcSelectExecutor` | Executes a SELECT and maps result rows to typed entities or an optional first entity, including explicitly projected to-one relationships. |
-| `reader.mapping.EntityRowMapper` | Instantiates entities with a no-argument constructor and maps selected scalar columns and explicitly projected to-one relationships. |
+| `reader.QueryReader` | Query-level contract for SQL, parameter values, and JDBC preparation. |
+| `reader.SelectQueryReader` | Renders SELECT models, joins, predicates, and pagination, validating column aliases and mapped entity types. |
+| `reader.ParameterizedQuery` | Immutable SQL/value pair with a JDBC `PreparedStatement` helper. |
+| `execution.JdbcSelectExecutor` | Executes a SELECT and maps result rows to typed entities or an optional first entity, including explicitly projected to-one relationships. |
+| `execution.mapping.EntityRowMapper` | Instantiates entities with a no-argument constructor and maps selected scalar columns and explicitly projected to-one relationships. |
 
 ## Reflection and utility types
 
@@ -115,9 +115,9 @@ query generation.
 | `testing.repository.PersonRepositoryTest` | Repository-level unit tests for lookup SQL and parameters. |
 | `testing.repository.Person2Repository` | Parameterized person lookup with a left join and explicit department projection; maps the joined result. |
 | `testing.repository.Person2RepositoryTest` | Offline repository mapping test plus a configured-database integration test. |
-| `fluentquery.v1.reader.central.SelectQueryReaderTest` | Unit tests for SQL generation and parameter binding. |
-| `fluentquery.v1.reader.central.JdbcSelectExecutorTest` | Unit tests for JDBC query execution, row mapping, and resource closure. |
-| `fluentquery.v1.reader.mapping.EntityRowMapperTest` | Unit tests for scalar field mapping and untouched relationship/unselected fields. |
+| `fluentquery.v1.reader.SelectQueryReaderTest` | Unit tests for SQL generation and parameter binding. |
+| `fluentquery.v1.execution.JdbcSelectExecutorTest` | Unit tests for JDBC query execution, row mapping, and resource closure. |
+| `fluentquery.v1.execution.mapping.EntityRowMapperTest` | Unit tests for scalar field mapping and untouched relationship/unselected fields. |
 | `fluentquery.v1.annotations.scanner.JoinColumnScannerTest` | Unit tests for relationship join-column metadata and LAZY defaults. |
 | `fluentquery.v1.annotations.scanner.TableScannerTest` | Unit tests for table annotation metadata extraction. |
 | `SelectQueryReaderTest.OtherEntity` | Secondary mapped fixture used to test alias/entity consistency. |

@@ -1,4 +1,4 @@
-package fluentquery.v1.reader.mapping;
+package fluentquery.v1.execution.mapping;
 
 import fluentquery.v1.annotations.JoinColumn;
 import fluentquery.v1.annotations.cardinality.ManyToMany;
@@ -6,7 +6,7 @@ import fluentquery.v1.annotations.cardinality.ManyToOne;
 import fluentquery.v1.annotations.cardinality.OneToMany;
 import fluentquery.v1.annotations.cardinality.OneToOne;
 import fluentquery.v1.clause.Column;
-import fluentquery.v1.models.Select;
+import fluentquery.v1.clause.Select;
 import fluentquery.v1.reader.reflect.cache.EntityFieldCache;
 
 import java.lang.reflect.Constructor;
