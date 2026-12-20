@@ -1,6 +1,6 @@
 package fluentquery.v1.builder;
 
-import fluentquery.v1.clause.Column;
+import fluentquery.v1.clause.ColumnRef;
 import fluentquery.v1.clause.Expression;
 import fluentquery.v1.clause.operators.LogicalOperator;
 import fluentquery.v1.clause.operators.PostgresSqlBooleanOperator;
@@ -15,10 +15,10 @@ import static fluentquery.v1.clause.operators.ComparisonOperator.LESS_THAN_OR_EQ
 public class ConditionBuilder {
 
     private final ExpressionBuilder parent;
-    private final Column column;
+    private final ColumnRef column;
     private final LogicalOperator operator;
 
-    private Expression.ColValComparison forColToVal(Column column, PostgresSqlBooleanOperator operator, Object value) {
+    private Expression.ColValComparison forColToVal(ColumnRef column, PostgresSqlBooleanOperator operator, Object value) {
         return new Expression.ColValComparison(column, operator, (value));
     }
 
@@ -46,27 +46,27 @@ public class ConditionBuilder {
         return complete(forColToVal(this.column, LESS_THAN_OR_EQUALS, value));
     }
 
-    public ExpressionBuilder notEqualToColumn(Column other) {
+    public ExpressionBuilder notEqualToColumn(ColumnRef other) {
         return complete(new Expression.ColumnComparison(column, NOT_EQUALS, other));
     }
 
-    public ExpressionBuilder equalToColumn(Column other) {
+    public ExpressionBuilder equalToColumn(ColumnRef other) {
         return complete(new Expression.ColumnComparison(column, EQUALS, other));
     }
 
-    public ExpressionBuilder greaterThanColumn(Column other) {
+    public ExpressionBuilder greaterThanColumn(ColumnRef other) {
         return complete(new Expression.ColumnComparison(column, GREATER_THAN, other));
     }
 
-    public ExpressionBuilder lessThanColumn(Column other) {
+    public ExpressionBuilder lessThanColumn(ColumnRef other) {
         return complete(new Expression.ColumnComparison(column, LESS_THAN, other));
     }
 
-    public ExpressionBuilder greaterThanOrEqualToColumn(Column other) {
+    public ExpressionBuilder greaterThanOrEqualToColumn(ColumnRef other) {
         return complete(new Expression.ColumnComparison(column, GREATER_THAN_OR_EQUALS, other));
     }
 
-    public ExpressionBuilder lessThanOrEqualToColumn(Column other) {
+    public ExpressionBuilder lessThanOrEqualToColumn(ColumnRef other) {
         return complete(new Expression.ColumnComparison(column, LESS_THAN_OR_EQUALS, other));
     }
 

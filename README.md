@@ -62,10 +62,10 @@ var queryReader = new SelectQueryReader(
 );
 
 var query = SelectQueryBuilder.builder()
-        .select(Column.column(Person.class, "p", List.of("id", "age")))
-        .from(Table.table(Person.class, "p"))
+        .select(ColumnRef.of(Person.class, "p", List.of("id", "age")))
+        .from(TableRef.of(Person.class, "p"))
         .where(where -> where
-                .where(Column.column(Person.class, "p", List.of("age")))
+                .where(ColumnRef.of(Person.class, "p", List.of("age")))
                 .greaterThan(18))
         .limit(50)
         .build();
@@ -107,8 +107,8 @@ the joined table alias:
 
 ```java
 .select(
-    Column.column(Person.class, "p", List.of("id", "name", "departmentId")),
-    Column.column(Department.class, "d", List.of("id", "name", "address"))
+    ColumnRef.of(Person.class, "p", List.of("id", "name", "departmentId")),
+    ColumnRef.of(Department.class, "d", List.of("id", "name", "address"))
 )
 ```
 
@@ -118,7 +118,7 @@ uses the explicitly projected entity to populate matching `@ManyToOne` or
 `@OneToOne` fields with `@JoinColumn`; a missing left-joined row leaves the
 relationship `null`. Collection relationship hydration is not implemented.
 Do not pass a relationship field such as `department` to
-`Column.column(Person.class, ...)`; `Column` accepts scalar mapped fields only.
+`ColumnRef.of(Person.class, ...)`; `ColumnRef` accepts scalar mapped fields only.
 
 `JdbcSelectExecutor` can execute a SELECT and map each row to a mutable entity:
 

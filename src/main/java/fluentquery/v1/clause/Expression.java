@@ -9,11 +9,11 @@ public sealed interface Expression extends Clause
         permits Expression.ColValComparison, Expression.ColumnComparison, Expression.LogicalExpression, Expression.NotExpression {
 
     /** Compares a mapped column to a value that is bound as a SQL parameter. */
-    record ColValComparison(Column column, PostgresSqlBooleanOperator operator, Object value)
+    record ColValComparison(ColumnRef column, PostgresSqlBooleanOperator operator, Object value)
             implements Expression {}
 
     /** Compares two mapped columns without introducing a value parameter. */
-    record ColumnComparison(Column leftColumn, ComparisonOperator operator, Column rightColumn)
+    record ColumnComparison(ColumnRef leftColumn, ComparisonOperator operator, ColumnRef rightColumn)
             implements Expression {}
 
     /** Combines two expressions with AND or OR. */

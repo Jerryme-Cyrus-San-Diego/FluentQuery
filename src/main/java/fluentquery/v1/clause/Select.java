@@ -6,8 +6,8 @@ import static fluentquery.v1.utils.ListUtils.toUnmodifiableList;
 
 /** Immutable SELECT query model consumed by {@code SelectQueryReader}. */
 public record Select(
-        List<Column> columns,
-        Table from,
+        List<ColumnRef> columns,
+        TableRef from,
         List<Join> joins,
         Expression where,
         Limit limit,
@@ -16,7 +16,7 @@ public record Select(
 ) implements Query {
 
     public Select(
-            List<Column> columns, Table from,
+            List<ColumnRef> columns, TableRef from,
             List<Join> joins, Expression where,
             Limit limit, Offset offset,
             Select subSelect) {

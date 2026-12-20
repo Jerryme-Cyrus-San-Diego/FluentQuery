@@ -5,7 +5,7 @@ import fluentquery.v1.annotations.cardinality.ManyToMany;
 import fluentquery.v1.annotations.cardinality.ManyToOne;
 import fluentquery.v1.annotations.cardinality.OneToMany;
 import fluentquery.v1.annotations.cardinality.OneToOne;
-import fluentquery.v1.clause.Column;
+import fluentquery.v1.clause.ColumnRef;
 import fluentquery.v1.clause.Select;
 import fluentquery.v1.reader.reflect.cache.EntityFieldCache;
 
@@ -55,7 +55,7 @@ public class EntityRowMapper {
         // Projection aliases match SQL labels such as p__id and d__name.
         String rootAlias = query.from().alias();
         RowMapping<T> root = mapEntity(resultSet, entityType, rootAlias, true);
-        for (Column projection : query.columns()) {
+        for (ColumnRef projection : query.columns()) {
             if (projection.entityReference() == entityType) {
                 continue;
             }

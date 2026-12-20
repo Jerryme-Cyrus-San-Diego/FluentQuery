@@ -1,7 +1,7 @@
 package fluentquery.v1.reader;
 
 import fluentquery.v1.builder.QueryException;
-import fluentquery.v1.clause.Column;
+import fluentquery.v1.clause.ColumnRef;
 import fluentquery.v1.clause.Expression;
 import fluentquery.v1.clause.Join;
 import fluentquery.v1.clause.Select;
@@ -53,7 +53,7 @@ public class SelectQueryReader implements QueryReader<Select> {
         StringJoiner selectedColumns = new StringJoiner(", ");
         // Multiple entity projections need distinct labels so the row mapper can route each column.
         boolean labelProjections = query.columns().size() > 1;
-        for (Column column : query.columns()) {
+        for (ColumnRef column : query.columns()) {
             requireNonNull(column, "Selected column cannot be null");
             validateColumn(column, aliases);
             selectedColumns.add(labelProjections
@@ -125,7 +125,7 @@ public class SelectQueryReader implements QueryReader<Select> {
         }
     }
 
-    private void validateColumn(Column column, Map<String, Class<?>> aliases) {
+    private void validateColumn(ColumnRef column, Map<String, Class<?>> aliases) {
         requireNonNull(column, "Expression column cannot be null");
         Class<?> tableClass = aliases.get(column.tableAlias());
         if (tableClass == null) {

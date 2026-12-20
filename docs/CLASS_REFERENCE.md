@@ -57,8 +57,8 @@ query generation.
 |---|---|
 | `clause.Clause` | Marker for query syntax elements. |
 | `clause.Aliasable` | Marker for clauses referring to a table alias. |
-| `clause.Column` | Selects mapped Java fields under a table alias. |
-| `clause.Table` | References an entity-backed table and alias. |
+| `clause.ColumnRef` | Selects mapped Java fields under a table alias. |
+| `clause.TableRef` | References an entity-backed table and alias. |
 | `clause.Join` | Holds a joined table, join type, and ON expression. |
 | `clause.JoinType` | Enumerates supported SQL join forms. |
 | `clause.Limit` | Immutable row limit. |

@@ -26,8 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static fluentquery.v1.clause.Column.column;
-import static fluentquery.v1.clause.Table.table;
+import static fluentquery.v1.clause.ColumnRef.of;
+import static fluentquery.v1.clause.TableRef.of;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -99,15 +99,15 @@ class JdbcSelectExecutorTest {
         );
         var joinedQuery = SelectQueryBuilder.builder()
                 .select(
-                        column(Person.class, "p", List.of("id", "name", "age", "departmentId")),
-                        column(Department.class, "d", List.of("id", "name", "address"))
+                        of(Person.class, "p", List.of("id", "name", "age", "departmentId")),
+                        of(Department.class, "d", List.of("id", "name", "address"))
                 )
-                .from(table(Person.class, "p"))
+                .from(of(Person.class, "p"))
                 .joins(fluentquery.v1.clause.Join.join(
                         JoinType.LEFT_JOIN,
-                        table(Department.class, "d"),
-                        on -> on.where(column(Person.class, "p", List.of("departmentId")))
-                                .equalToColumn(column(Department.class, "d", List.of("id")))
+                        of(Department.class, "d"),
+                        on -> on.where(of(Person.class, "p", List.of("departmentId")))
+                                .equalToColumn(of(Department.class, "d", List.of("id")))
                 ))
                 .build();
 
@@ -129,15 +129,15 @@ class JdbcSelectExecutorTest {
         );
         var joinedQuery = SelectQueryBuilder.builder()
                 .select(
-                        column(Person.class, "p", List.of("id", "name", "age", "departmentId")),
-                        column(Department.class, "d", List.of("id", "name", "address"))
+                        of(Person.class, "p", List.of("id", "name", "age", "departmentId")),
+                        of(Department.class, "d", List.of("id", "name", "address"))
                 )
-                .from(table(Person.class, "p"))
+                .from(of(Person.class, "p"))
                 .joins(fluentquery.v1.clause.Join.join(
                         JoinType.LEFT_JOIN,
-                        table(Department.class, "d"),
-                        on -> on.where(column(Person.class, "p", List.of("departmentId")))
-                                .equalToColumn(column(Department.class, "d", List.of("id")))
+                        of(Department.class, "d"),
+                        on -> on.where(of(Person.class, "p", List.of("departmentId")))
+                                .equalToColumn(of(Department.class, "d", List.of("id")))
                 ))
                 .build();
 
@@ -149,9 +149,9 @@ class JdbcSelectExecutorTest {
 
     private static Select query() {
         return SelectQueryBuilder.builder()
-                .select(column(Person.class, "p", List.of("id", "name")))
-                .from(table(Person.class, "p"))
-                .where(where -> where.where(column(Person.class, "p", List.of("id"))).greaterThan(0))
+                .select(of(Person.class, "p", List.of("id", "name")))
+                .from(of(Person.class, "p"))
+                .where(where -> where.where(of(Person.class, "p", List.of("id"))).greaterThan(0))
                 .build();
     }
 

@@ -11,8 +11,8 @@ import testing.Person;
 
 import java.util.List;
 
-import static fluentquery.v1.clause.Column.column;
-import static fluentquery.v1.clause.Table.table;
+import static fluentquery.v1.clause.ColumnRef.of;
+import static fluentquery.v1.clause.TableRef.of;
 
 /** Example repository that creates parameterized SELECT queries for people. */
 public class PersonRepository {
@@ -27,9 +27,9 @@ public class PersonRepository {
     /** Builds a parameterized lookup by person ID. */
     public ParameterizedQuery findById(long id) {
         Select query = SelectQueryBuilder.builder()
-                .select(column(Person.class, "p", List.of("id", "name", "age")))
-                .from(table(Person.class, "p"))
-                .where(where -> where.where(column(Person.class, "p", List.of("id"))).equalTo(id))
+                .select(of(Person.class, "p", List.of("id", "name", "age")))
+                .from(of(Person.class, "p"))
+                .where(where -> where.where(of(Person.class, "p", List.of("id"))).equalTo(id))
                 .build();
         return queryReader.toParameterizedQuery(query);
     }
@@ -37,9 +37,9 @@ public class PersonRepository {
     /** Builds a parameterized lookup for people above a minimum age. */
     public ParameterizedQuery findOlderThan(int minimumAge) {
         Select query = SelectQueryBuilder.builder()
-                .select(column(Person.class, "p", List.of("id", "name")))
-                .from(table(Person.class, "p"))
-                .where(where -> where.where(column(Person.class, "p", List.of("age"))).greaterThan(minimumAge))
+                .select(of(Person.class, "p", List.of("id", "name")))
+                .from(of(Person.class, "p"))
+                .where(where -> where.where(of(Person.class, "p", List.of("age"))).greaterThan(minimumAge))
                 .build();
         return queryReader.toParameterizedQuery(query);
     }
@@ -48,15 +48,15 @@ public class PersonRepository {
     public ParameterizedQuery findAllWithDepartments() {
         Select query = SelectQueryBuilder.builder()
                 .select(
-                        column(Person.class, "p", List.of("id", "name", "age", "departmentId")),
-                        column(Department.class, "d", List.of("name", "address"))
+                        of(Person.class, "p", List.of("id", "name", "age", "departmentId")),
+                        of(Department.class, "d", List.of("name", "address"))
                 )
-                .from(table(Person.class, "p"))
+                .from(of(Person.class, "p"))
                 .joins(Join.join(
                         JoinType.LEFT_JOIN,
-                        table(Department.class, "d"),
-                        on -> on.where(column(Person.class, "p", List.of("departmentId")))
-                                .equalToColumn(column(Department.class, "d", List.of("id")))
+                        of(Department.class, "d"),
+                        on -> on.where(of(Person.class, "p", List.of("departmentId")))
+                                .equalToColumn(of(Department.class, "d", List.of("id")))
                 ))
                 .build();
         return queryReader.toParameterizedQuery(query);
