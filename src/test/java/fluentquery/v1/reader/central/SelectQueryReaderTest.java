@@ -101,6 +101,46 @@ class SelectQueryReaderTest {
     }
 
     @Test
+    void acceptsZeroAndMaximumPaginationValues() {
+        ParameterizedQuery noPagination = reader.toParameterizedQuery(SelectQueryBuilder.builder()
+                .select(column(Person.class, "p", List.of("id")))
+                .from(table(Person.class, "p"))
+                .build());
+        ParameterizedQuery offsetOnly = reader.toParameterizedQuery(SelectQueryBuilder.builder()
+                .select(column(Person.class, "p", List.of("id")))
+                .from(table(Person.class, "p"))
+                .offset(4)
+                .build());
+        ParameterizedQuery zeroPagination = reader.toParameterizedQuery(SelectQueryBuilder.builder()
+                .select(column(Person.class, "p", List.of("id")))
+                .from(table(Person.class, "p"))
+                .limit(0)
+                .offset(0)
+                .build());
+        ParameterizedQuery maximumPagination = reader.toParameterizedQuery(SelectQueryBuilder.builder()
+                .select(column(Person.class, "p", List.of("id")))
+                .from(table(Person.class, "p"))
+                .limit(Integer.MAX_VALUE)
+                .offset(Integer.MAX_VALUE)
+                .build());
+
+        assertEquals("select \"p\".\"id\" from \"people\" as \"p\"", noPagination.sql());
+        assertTrue(noPagination.parameters().isEmpty());
+        assertEquals("select \"p\".\"id\" from \"people\" as \"p\" offset ?", offsetOnly.sql());
+        assertEquals(List.of(4), offsetOnly.parameters());
+        assertEquals("select \"p\".\"id\" from \"people\" as \"p\" limit ? offset ?", zeroPagination.sql());
+        assertEquals(List.of(0, 0), zeroPagination.parameters());
+        assertEquals("select \"p\".\"id\" from \"people\" as \"p\" limit ? offset ?", maximumPagination.sql());
+        assertEquals(List.of(Integer.MAX_VALUE, Integer.MAX_VALUE), maximumPagination.parameters());
+    }
+
+    @Test
+    void builderRejectsNegativeLimitAndOffset() {
+        assertThrows(IllegalArgumentException.class, () -> SelectQueryBuilder.builder().limit(-1));
+        assertThrows(IllegalArgumentException.class, () -> SelectQueryBuilder.builder().offset(-1));
+    }
+
+    @Test
     void bindsJoinWhereLimitAndOffsetValuesInPlaceholderOrder() throws Exception {
         String hostileValue = "name'); DROP TABLE people; --";
         Select query = SelectQueryBuilder.builder()

@@ -34,6 +34,9 @@ The `SelectQueryReaderTest` suite checks:
 - `OUTER_JOIN` renders as PostgreSQL `FULL OUTER JOIN`.
 - Empty projections, invalid comparison operators, and negative pagination are
   rejected even when query records are constructed directly.
+- Pagination tests verify standalone LIMIT, LIMIT before OFFSET, placeholder
+  and value ordering, zero and maximum integer values, and rejection of
+  negative values by both the builder and the reader when given direct models.
 - All join variants are covered: LEFT, RIGHT, NORMAL, INNER, OUTER/FULL,
   NATURAL, and CROSS. NATURAL and CROSS joins verify that no ON expression is
   emitted or accepted; ON-based joins verify the required ON expression.
@@ -53,6 +56,12 @@ rows to entities.
 
 `TableScannerTest` checks that table and schema annotation values are retained
 separately by annotation scanning.
+
+`EntityFieldCacheTest` checks that mapped SQL-column names are distinct from
+normalized Java field names, explicit and default column naming work, static,
+synthetic, relationship, and join-column-only fields are excluded, empty
+entities produce empty caches, concurrent callers share cached mappings, cache
+entries are reused, and returned collections cannot be modified.
 
 `JoinColumnScannerTest`, `EntityRowMapperTest`, and `JdbcSelectExecutorTest`
 verify relationship-key metadata, private no-argument construction and scalar
