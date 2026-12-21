@@ -72,6 +72,31 @@ class JdbcSelectExecutorTest {
     }
 
     @Test
+    void executesNestedSelectAsOneParameterizedStatement() throws Exception {
+        Select subquery = SelectQueryBuilder.builder()
+                .select(of(Person.class, "inner", List.of("departmentId")))
+                .from(of(Person.class, "inner"))
+                .where(builder -> builder.where(of(Person.class, "inner", List.of("age")))
+                        .greaterThan(18))
+                .build();
+        Select query = SelectQueryBuilder.builder()
+                .select(of(Person.class, "outer", List.of("id")))
+                .from(of(Person.class, "outer"))
+                .where(builder -> builder.where(of(Person.class, "outer", List.of("departmentId")))
+                        .in(subquery))
+                .build();
+        JdbcFixture fixture = fixture(new String[]{"id"}, new Object[][]{{7L}});
+
+        List<Person> people = executor.query(fixture.connection(), query, Person.class);
+
+        assertEquals(1, people.size());
+        assertEquals(7L, fieldValue(people.getFirst(), "id"));
+        assertTrue(fixture.preparedSql[0].contains("in (select \"inner\".\"department_id\""));
+        assertEquals(List.of(18), fixture.boundParameters());
+        assertEquals(1, fixture.prepareCalls[0]);
+    }
+
+    @Test
     void findFirstReturnsOptionalForEmptyOrNonEmptyResults() throws Exception {
         JdbcFixture fixture = fixture(
                 new String[]{"id", "name"},
@@ -164,6 +189,8 @@ class JdbcSelectExecutorTest {
     private static JdbcFixture fixture(String[] labels, Object[][] rows) {
         boolean[] statementClosed = {false};
         boolean[] resultSetClosed = {false};
+        String[] preparedSql = {null};
+        int[] prepareCalls = {0};
         List<Object> boundParameters = new ArrayList<>();
         int[] rowIndex = {-1};
 
@@ -209,11 +236,18 @@ class JdbcSelectExecutorTest {
         Connection connection = (Connection) Proxy.newProxyInstance(
                 Connection.class.getClassLoader(),
                 new Class<?>[]{Connection.class},
-                (proxy, method, args) -> method.getName().equals("prepareStatement")
-                        ? statement
-                        : defaultValue(method.getReturnType())
+                (proxy, method, args) -> {
+                    if (method.getName().equals("prepareStatement")) {
+                        preparedSql[0] = (String) args[0];
+                        prepareCalls[0]++;
+                        return statement;
+                    }
+                    return defaultValue(method.getReturnType());
+                }
         );
-        return new JdbcFixture(connection, statementClosed, resultSetClosed, boundParameters);
+        return new JdbcFixture(
+                connection, statementClosed, resultSetClosed, preparedSql, prepareCalls, boundParameters
+        );
     }
 
     private static Object defaultValue(Class<?> type) {
@@ -233,6 +267,8 @@ class JdbcSelectExecutorTest {
             Connection connection,
             boolean[] statementClosed,
             boolean[] resultSetClosed,
+            String[] preparedSql,
+            int[] prepareCalls,
             List<Object> boundParameters
     ) {}
 }

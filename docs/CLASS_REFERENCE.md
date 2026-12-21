@@ -45,7 +45,7 @@ query generation.
 | `builder.SelectQueryBuilder` | Entry point for constructing a SELECT model; `join(type, table, callback)` builds callback-based ON expressions. |
 | `builder.SelectQueryBuilder.Builder` | Accumulates projection, source, join, condition, and pagination clauses. |
 | `builder.ExpressionBuilder` | Builds logical and negated expression trees. |
-| `builder.ConditionBuilder` | Adds value/column comparisons and parameterized BETWEEN expressions. |
+| `builder.ConditionBuilder` | Adds value/column comparisons, parameterized BETWEEN, and IN/NOT IN predicates over values or SELECTs. |
 | `clause.Query` | Marker interface for top-level query clauses. |
 | `clause.Select` | Immutable model of a SELECT statement. |
 | `clause.Insert` | Empty placeholder; TODO lists the target table, columns, values, builder, reader, and executor still needed for INSERT. |
@@ -66,13 +66,15 @@ query generation.
 | `clause.Expression.ColValComparison` | Compares a mapped column to a bound value using comparison or text operators only. |
 | `clause.Expression.ColumnComparison` | Compares two mapped columns; accepts comparison operators only. |
 | `clause.Expression.Between` | Checks a mapped column against two independently bound inclusive range endpoints. |
+| `clause.Expression.InValues` | Tests a column against a non-empty, immutable snapshot of bound values. |
+| `clause.Expression.InSubquery` | Tests a column against a recursively rendered, single-column SELECT. |
 | `clause.Expression.LogicalExpression` | Combines expressions using AND/OR. |
 | `clause.Expression.NotExpression` | Negates an expression. |
 | `clause.operators.SqlOperator` | Database-neutral sealed operator marker. |
 | `clause.operators.ComparisonOperator` | Equality and ordering operators. |
 | `clause.operators.LogicalOperator` | AND/OR operators. |
 | `clause.operators.TextOperator` | LIKE-family operators; ILIKE and SIMILAR_TO are PostgreSQL-specific. |
-| `clause.operators.PredicateOperator` | Reserved predicate operators rejected by comparison expression constructors; BETWEEN has its own expression node. |
+| `clause.operators.PredicateOperator` | Reserved EXISTS, NOT EXISTS, and IS NULL operators; IN/NOT IN and BETWEEN have dedicated expression nodes. |
 
 ## SQL readers and parameter binding
 
@@ -82,12 +84,12 @@ query generation.
 | `reader.ClauseWithExpression` | Labels an expression as belonging to WHERE or ON. |
 | `reader.ColumnReader` | Resolves Java fields to quoted SQL column references. |
 | `reader.TableReader` | Resolves and quotes table references and aliases. |
-| `reader.ExpressionReader` | Renders expression trees and collects ordered values. |
-| `reader.JoinReader` | Renders joins and carries ON-expression parameters. |
+| `reader.ExpressionReader` | Renders expression trees, recursively rendering nested SELECTs and collecting ordered values. |
+| `reader.JoinReader` | Renders joins and carries ON-expression and nested SELECT parameters. |
 | `reader.SqlFragment` | Immutable SQL and ordered parameter values; validates inputs and prepares/binds a JDBC statement. |
 | `reader.SqlIdentifier` | Quotes a single PostgreSQL identifier. |
 | `reader.QueryReader` | Query-level contract returning a `SqlFragment`, SQL text, or prepared statement. |
-| `reader.SelectQueryReader` | Renders SELECT models, joins, predicates, and pagination, validating column aliases and mapped entity types. |
+| `reader.SelectQueryReader` | Recursively renders SELECT models, joins, predicates, and pagination, validating aliases, mapped entity types, and single-column IN subqueries. |
 | `execution.JdbcSelectExecutor` | Executes a SELECT and maps result rows to typed entities or an optional first entity, including explicitly projected to-one relationships. |
 | `execution.mapping.EntityRowMapper` | Instantiates entities with a no-argument constructor and maps selected scalar columns and explicitly projected to-one relationships. |
 

@@ -88,6 +88,34 @@ expressionBuilder -> ...)`; `Join` itself is a data-only query clause.
 For inclusive range checks, use `.between(lowerBound, upperBound)`; each bound
 is passed separately as a prepared-statement parameter.
 
+Membership predicates accept either a collection of values or a single-column
+SELECT. Values remain bound parameters; a subquery is rendered recursively
+inside the outer SQL and is not executed or materialized separately:
+
+```java
+var departmentIds = SelectQueryBuilder.builder()
+        .select(ColumnRef.of(Person.class, "eligible", List.of("departmentId")))
+        .from(TableRef.of(Person.class, "eligible"))
+        .where(where -> where
+                .where(ColumnRef.of(Person.class, "eligible", List.of("age")))
+                .greaterThanOrEqualTo(18))
+        .build();
+
+var people = SelectQueryBuilder.builder()
+        .select(ColumnRef.of(Person.class, "p", List.of("id", "name")))
+        .from(TableRef.of(Person.class, "p"))
+        .where(where -> where
+                .where(ColumnRef.of(Person.class, "p", List.of("departmentId")))
+                .in(departmentIds))
+        .build();
+```
+
+`.notIn(...)` is also available for both forms. Empty value collections are
+rejected. A subquery must project exactly one column and is currently
+uncorrelated; nested membership expressions can recurse through further
+SELECTs. The executor prepares and executes the final SQL once, then maps the
+outer query's rows.
+
 Comparison values are bound rather than concatenated into SQL. Table and
 column names are resolved from entity metadata and quoted as PostgreSQL
 identifiers. Query aliases are quoted as well. This does not replace
@@ -150,12 +178,12 @@ database.
 Implemented: annotated table/column mapping, explicit field projections,
 comparison and PostgreSQL text-match expressions, logical expressions and
 negation, parameterized `BETWEEN`, table joins, parameterized `LIMIT`/`OFFSET`,
-scalar SELECT result mapping, and explicitly projected to-one relationship
-mapping.
+collection membership and uncorrelated SELECT subqueries, scalar SELECT result
+mapping, and explicitly projected to-one relationship mapping.
 
-Not implemented or incomplete: `INSERT`, subqueries, automatic relationship
-join generation, collection relationship hydration, schema-qualified table
-names, and collection predicates such as `IN`.
+Not implemented or incomplete: `INSERT`, correlated subqueries, automatic
+relationship join generation, collection relationship hydration, and
+schema-qualified table names.
 
 See [the class reference](docs/CLASS_REFERENCE.md) for all production and
 example types, and [testing documentation](docs/TESTING.md) for the automated

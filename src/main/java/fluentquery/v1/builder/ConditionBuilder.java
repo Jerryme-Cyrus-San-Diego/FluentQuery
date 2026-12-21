@@ -2,9 +2,13 @@ package fluentquery.v1.builder;
 
 import fluentquery.v1.clause.ColumnRef;
 import fluentquery.v1.clause.Expression;
+import fluentquery.v1.clause.Select;
 import fluentquery.v1.clause.operators.LogicalOperator;
 import fluentquery.v1.clause.operators.SqlOperator;
 import lombok.RequiredArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.Collection;
 
 import static fluentquery.v1.clause.operators.ComparisonOperator.*;
 import static fluentquery.v1.clause.operators.ComparisonOperator.LESS_THAN_OR_EQUALS;
@@ -50,6 +54,26 @@ public class ConditionBuilder {
         return complete(new Expression.Between(column, lowerBound, upperBound));
     }
 
+    /** Compares this column against bound values; an empty collection is rejected. */
+    public ExpressionBuilder in(Collection<?> values) {
+        return complete(new Expression.InValues(column, copyValues(values), false));
+    }
+
+    /** Excludes rows matching any of the supplied bound values. */
+    public ExpressionBuilder notIn(Collection<?> values) {
+        return complete(new Expression.InValues(column, copyValues(values), true));
+    }
+
+    /** Compares this column against the single-column result of a nested SELECT. */
+    public ExpressionBuilder in(Select query) {
+        return complete(new Expression.InSubquery(column, query, false));
+    }
+
+    /** Excludes rows matching the single-column result of a nested SELECT. */
+    public ExpressionBuilder notIn(Select query) {
+        return complete(new Expression.InSubquery(column, query, true));
+    }
+
     public ExpressionBuilder notEqualToColumn(ColumnRef other) {
         return complete(new Expression.ColumnComparison(column, NOT_EQUALS, other));
     }
@@ -77,5 +101,12 @@ public class ConditionBuilder {
     private ExpressionBuilder complete(Expression comparison) {
         parent.append(comparison, operator);
         return parent;
+    }
+
+    private static ArrayList<Object> copyValues(Collection<?> values) {
+        if (values == null) {
+            throw new NullPointerException("IN values cannot be null");
+        }
+        return new ArrayList<>(values);
     }
 }
