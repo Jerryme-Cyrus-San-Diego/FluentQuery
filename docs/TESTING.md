@@ -52,9 +52,14 @@ The `SelectQueryReaderTest` suite checks:
 - AND/OR logical expressions and NOT expressions are covered.
 - BETWEEN is represented by its own expression node; lower and upper values
   are bound separately and in order, including null bounds and negation.
+- IN and NOT IN bind collection values without interpolation, snapshot the
+  collection, preserve null entries, reject empty collections, and recursively
+  render subqueries in WHERE and JOIN ON. Tests cover multi-level nesting,
+  NOT expressions, one-column validation, correlated-reference rejection,
+  parameter ordering, hostile values, and one-statement JDBC execution.
 - Logical and predicate operators are rejected at expression construction
-  unless used in their dedicated expression form. Unsupported predicate
-  operators IN, NOT IN, EXISTS, NOT EXISTS, and IS NULL are covered.
+  unless used in their dedicated expression form. EXISTS, NOT EXISTS, and
+  IS NULL remain unsupported predicate operators and are covered.
 
 `SqlFragmentTest` verifies null validation, immutable parameter snapshots,
 placeholder-order binding, null connection rejection, and statement cleanup
@@ -99,3 +104,10 @@ integration test: it connects using the `.env` values, queries person ID `1`,
 asserts the scalar and joined department values, and prints the mapped entity.
 It requires the database tables and sample row shown in the repository's
 example schema.
+
+`Person2RepositoryTest.executesDepartmentNameMembershipAndPrintsMatchingEntities`
+filters the joined department name with `IN ('tite', 'pepe', 'bulbol')`.
+`Person2RepositoryTest.executesDepartmentNameSubqueryAndPrintsMatchingEntities`
+tests the equivalent `Person.departmentId IN (SELECT Department.id ...)`
+query, with the department-name filter inside the subquery. Both tests verify
+that only matching departments are mapped and print each resulting entity.

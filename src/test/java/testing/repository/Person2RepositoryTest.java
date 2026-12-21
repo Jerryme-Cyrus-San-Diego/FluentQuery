@@ -18,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -56,6 +57,80 @@ class Person2RepositoryTest {
                 query.sql()
         );
         assertEquals(List.of(1L), query.parameters());
+    }
+
+    @Test
+    void buildsDepartmentNameMembershipAndSubqueryQueries() {
+        List<String> departmentNames = List.of("tite", "pepe", "bulbol");
+        SqlFragment direct = queryReader.toSqlFragment(
+                repository.queryByDepartmentNames(departmentNames)
+        );
+
+        var rep = repository.queryByDepartmentNamesWithSubquery(departmentNames);
+
+        System.out.println(queryReader.read(rep));
+
+        SqlFragment subquery = queryReader.toSqlFragment(rep);
+
+        assertTrue(direct.sql().contains("where \"d\".\"name\" in (?, ?, ?)"));
+        assertEquals(departmentNames, direct.parameters());
+        assertTrue(subquery.sql().contains(
+                "where \"p\".\"department_id\" in (select \"eligible\".\"id\" "
+                        + "from \"departments\" as \"eligible\" "
+                        + "where \"eligible\".\"name\" in (?, ?, ?))"
+        ));
+        assertEquals(departmentNames, subquery.parameters());
+    }
+
+    @Test
+    void executesDepartmentNameMembershipAndPrintsMatchingEntities() {
+        List<String> departmentNames = List.of("tite", "pepe", "bulbol");
+        List<testing.Person> people = repository.getPeopleByDepartmentNames(departmentNames);
+
+        assertTrue(
+                people.stream().anyMatch(person -> {
+                    testing.Department department =
+                            (testing.Department) fieldValue(person, "department");
+                    return department != null && "tite".equals(fieldValue(department, "name"));
+                }),
+                "Expected a person assigned to the tite department"
+        );
+        for (testing.Person person : people) {
+            testing.Department department =
+                    (testing.Department) fieldValue(person, "department");
+            assertTrue(department != null, "Expected the selected department to be mapped");
+            assertTrue(
+                    Set.of("tite", "pepe", "bulbol").contains(fieldValue(department, "name")),
+                    "Returned person must belong to a selected department"
+            );
+            System.out.println("Department-name IN result: " + person);
+        }
+    }
+
+    @Test
+    void executesDepartmentNameSubqueryAndPrintsMatchingEntities() {
+        List<String> departmentNames = List.of("tite", "pepe", "bulbol");
+        List<testing.Person> people =
+                repository.getPeopleByDepartmentNamesWithSubquery(departmentNames);
+
+        assertTrue(
+                people.stream().anyMatch(person -> {
+                    testing.Department department =
+                            (testing.Department) fieldValue(person, "department");
+                    return department != null && "tite".equals(fieldValue(department, "name"));
+                }),
+                "Expected the department-name subquery to find a person in tite"
+        );
+        for (testing.Person person : people) {
+            testing.Department department =
+                    (testing.Department) fieldValue(person, "department");
+            assertTrue(department != null, "Expected the selected department to be mapped");
+            assertTrue(
+                    Set.of("tite", "pepe", "bulbol").contains(fieldValue(department, "name")),
+                    "Subquery must return only people in selected departments"
+            );
+            System.out.println("Department-name subquery result: " + person);
+        }
     }
 
     @Test

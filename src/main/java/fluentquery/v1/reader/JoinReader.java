@@ -2,8 +2,10 @@ package fluentquery.v1.reader;
 
 import fluentquery.v1.clause.Join;
 import fluentquery.v1.clause.JoinType;
+import fluentquery.v1.clause.Select;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 
 import static java.util.Objects.requireNonNull;
@@ -23,7 +25,15 @@ public class JoinReader implements ClauseReader<Join> {
 
     /** Renders a join and returns ON-expression values in SQL order. */
     public SqlFragment readParameterized(Join clause) {
+        return readParameterized(clause, query -> {
+            throw new IllegalStateException("Rendering an IN subquery requires a SELECT query reader");
+        });
+    }
+
+    /** Renders a join, recursively rendering any nested SELECT in its ON expression. */
+    public SqlFragment readParameterized(Join clause, Function<Select, SqlFragment> subqueryRenderer) {
         requireNonNull(clause, "Join cannot be null");
+        requireNonNull(subqueryRenderer, "Subquery renderer cannot be null");
         requireNonNull(clause.type(), "Join type cannot be null");
         requireNonNull(clause.table(), "Joined table cannot be null");
         StringBuilder join = new StringBuilder();
@@ -41,7 +51,7 @@ public class JoinReader implements ClauseReader<Join> {
             throw new IllegalArgumentException(clause.type() + " requires an ON expression");
         }
         if (!on) {
-            SqlFragment expression = expressionReader.readParameterized(clause.on());
+            SqlFragment expression = expressionReader.readParameterized(clause.on(), subqueryRenderer);
             join.append(" on ").append(expression.sql());
             parameters.addAll(expression.parameters());
         }

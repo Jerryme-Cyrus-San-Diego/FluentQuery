@@ -33,7 +33,7 @@ class ExpressionOperatorValidationTest {
                 IllegalArgumentException.class,
                 () -> new Expression.ColValComparison(
                         of(Person.class, "p", List.of("age")),
-                        PredicateOperator.IN,
+                        PredicateOperator.EXISTS,
                         18
                 )
         );
@@ -57,7 +57,7 @@ class ExpressionOperatorValidationTest {
         ColumnRef age = of(Person.class, "p", List.of("age"));
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> new Expression.ColumnComparison(age, PredicateOperator.IN, age)
+                () -> new Expression.ColumnComparison(age, PredicateOperator.EXISTS, age)
         );
 
         assertEquals("Column comparisons accept only comparison operators", exception.getMessage());

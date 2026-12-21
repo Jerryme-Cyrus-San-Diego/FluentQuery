@@ -82,6 +82,25 @@ class SelectQueryReaderTest {
     }
 
     @Test
+    void formatsReadOutputWithoutChangingTheSqlFragmentUsedForExecution() {
+        Select query = SelectQueryBuilder.builder()
+                .select(of(Person.class, "p", List.of("id")))
+                .from(of(Person.class, "p"))
+                .where(builder -> builder.where(of(Person.class, "p", List.of("age")))
+                        .greaterThan(18))
+                .build();
+
+        assertEquals(
+                "select \"p\".\"id\"\nfrom \"people\" as \"p\"\nwhere \"p\".\"age\" > ?",
+                reader.read(query)
+        );
+        assertEquals(
+                "select \"p\".\"id\" from \"people\" as \"p\" where \"p\".\"age\" > ?",
+                reader.toSqlFragment(query).sql()
+        );
+    }
+
+    @Test
     void rendersLimitBeforeOffsetAndBindsValuesInClauseOrder() {
         Select query = SelectQueryBuilder.builder()
                 .select(of(Person.class, "p", List.of("id")))
@@ -242,7 +261,7 @@ class SelectQueryReaderTest {
                 .build();
 
         assertEquals(
-                "select \"p\".\"name\", \"p\".\"id\" from \"people\" as \"p\"",
+                "select \"p\".\"name\", \"p\".\"id\"\nfrom \"people\" as \"p\"",
                 reader.read(query)
         );
     }
@@ -416,8 +435,7 @@ class SelectQueryReaderTest {
                 null
         );
         assertEquals(
-                "select \"p\".\"id\" from \"people\" as \"p\" "
-                        + "where not (\"p\".\"age\" > ?)",
+                "select \"p\".\"id\"\nfrom \"people\" as \"p\"\nwhere not (\"p\".\"age\" > ?)",
                 reader.read(notQuery)
         );
     }
@@ -475,6 +493,231 @@ class SelectQueryReaderTest {
     }
 
     @Test
+    void rendersInAndNotInValueCollectionsWithOrderedBoundParameters() {
+        Select inQuery = SelectQueryBuilder.builder()
+                .select(of(Person.class, "p", List.of("id")))
+                .from(of(Person.class, "p"))
+                .where(builder -> builder.where(of(Person.class, "p", List.of("id")))
+                        .in(List.of(3, 5, 8)))
+                .build();
+        Select notInQuery = SelectQueryBuilder.builder()
+                .select(of(Person.class, "p", List.of("id")))
+                .from(of(Person.class, "p"))
+                .where(builder -> builder.where(of(Person.class, "p", List.of("id")))
+                        .notIn(List.of(3, 5)))
+                .build();
+
+        SqlFragment in = reader.toSqlFragment(inQuery);
+        SqlFragment notIn = reader.toSqlFragment(notInQuery);
+
+        assertEquals(
+                "select \"p\".\"id\" from \"people\" as \"p\" where \"p\".\"id\" in (?, ?, ?)",
+                in.sql()
+        );
+        assertEquals(List.of(3, 5, 8), in.parameters());
+        assertEquals(
+                "select \"p\".\"id\" from \"people\" as \"p\" where \"p\".\"id\" not in (?, ?)",
+                notIn.sql()
+        );
+        assertEquals(List.of(3, 5), notIn.parameters());
+    }
+
+    @Test
+    void rendersInSubqueryAsSqlAndMergesItsParametersAtTheCorrectPosition() {
+        Select subquery = SelectQueryBuilder.builder()
+                .select(of(Person.class, "inner", List.of("departmentId")))
+                .from(of(Person.class, "inner"))
+                .where(builder -> builder.where(of(Person.class, "inner", List.of("age")))
+                        .greaterThan(18))
+                .build();
+        Select query = SelectQueryBuilder.builder()
+                .select(of(Person.class, "outer", List.of("id")))
+                .from(of(Person.class, "outer"))
+                .where(builder -> builder
+                        .where(of(Person.class, "outer", List.of("age"))).greaterThan(21)
+                        .and(of(Person.class, "outer", List.of("departmentId"))).in(subquery)
+                        .and(of(Person.class, "outer", List.of("id"))).lessThan(99))
+                .build();
+
+        SqlFragment rendered = reader.toSqlFragment(query);
+
+        assertEquals(
+                "select \"outer\".\"id\" from \"people\" as \"outer\" "
+                        + "where ((\"outer\".\"age\" > ? and \"outer\".\"department_id\" in "
+                        + "(select \"inner\".\"department_id\" from \"people\" as \"inner\" "
+                        + "where \"inner\".\"age\" > ?)) and \"outer\".\"id\" < ?)",
+                rendered.sql()
+        );
+        assertEquals(List.of(21, 18, 99), rendered.parameters());
+    }
+
+    @Test
+    void rendersNestedSubqueriesRecursivelyAndAllowsNotExpressions() {
+        Select deepest = SelectQueryBuilder.builder()
+                .select(of(Person.class, "deep", List.of("departmentId")))
+                .from(of(Person.class, "deep"))
+                .where(builder -> builder.where(of(Person.class, "deep", List.of("age")))
+                        .greaterThan(30))
+                .build();
+        Select nested = SelectQueryBuilder.builder()
+                .select(of(Person.class, "middle", List.of("departmentId")))
+                .from(of(Person.class, "middle"))
+                .where(builder -> builder.where(of(Person.class, "middle", List.of("id")))
+                        .in(deepest))
+                .build();
+        Select query = SelectQueryBuilder.builder()
+                .select(of(Person.class, "outer", List.of("id")))
+                .from(of(Person.class, "outer"))
+                .where(builder -> builder.not(inner -> inner
+                        .where(of(Person.class, "outer", List.of("departmentId")))
+                        .notIn(nested)))
+                .build();
+
+        SqlFragment rendered = reader.toSqlFragment(query);
+
+        assertEquals(
+                "select \"outer\".\"id\" from \"people\" as \"outer\" where not "
+                        + "(\"outer\".\"department_id\" not in (select \"middle\".\"department_id\" "
+                        + "from \"people\" as \"middle\" where \"middle\".\"id\" in "
+                        + "(select \"deep\".\"department_id\" from \"people\" as \"deep\" "
+                        + "where \"deep\".\"age\" > ?)))",
+                rendered.sql()
+        );
+        assertEquals(List.of(30), rendered.parameters());
+    }
+
+    @Test
+    void rejectsEmptyInValuesAndSubqueriesThatDoNotSelectExactlyOneColumn() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> SelectQueryBuilder.builder()
+                        .select(of(Person.class, "p", List.of("id")))
+                        .from(of(Person.class, "p"))
+                        .where(builder -> builder.where(of(Person.class, "p", List.of("id"))).in(List.of()))
+        );
+        Select twoColumnSubquery = SelectQueryBuilder.builder()
+                .select(of(Person.class, "inner", List.of("id", "age")))
+                .from(of(Person.class, "inner"))
+                .build();
+
+        assertThrows(
+                QueryException.class,
+                () -> reader.toSqlFragment(SelectQueryBuilder.builder()
+                        .select(of(Person.class, "outer", List.of("id")))
+                        .from(of(Person.class, "outer"))
+                        .where(builder -> builder.where(of(Person.class, "outer", List.of("id")))
+                                .in(twoColumnSubquery))
+                        .build())
+        );
+    }
+
+    @Test
+    void rejectsNullCollectionsEmptySubqueryProjectionsAndCorrelatedReferences() {
+        assertThrows(
+                NullPointerException.class,
+                () -> SelectQueryBuilder.builder()
+                        .select(of(Person.class, "p", List.of("id")))
+                        .from(of(Person.class, "p"))
+                        .where(builder -> builder.where(of(Person.class, "p", List.of("id")))
+                                .in((java.util.Collection<?>) null))
+        );
+        Select emptyProjection = SelectQueryBuilder.builder()
+                .select()
+                .from(of(Person.class, "inner"))
+                .build();
+        Select correlated = SelectQueryBuilder.builder()
+                .select(of(Person.class, "inner", List.of("id")))
+                .from(of(Person.class, "inner"))
+                .where(builder -> builder.where(of(Person.class, "outer", List.of("id")))
+                        .equalTo(1))
+                .build();
+
+        assertThrows(
+                QueryException.class,
+                () -> reader.toSqlFragment(SelectQueryBuilder.builder()
+                        .select(of(Person.class, "outer", List.of("id")))
+                        .from(of(Person.class, "outer"))
+                        .where(builder -> builder.where(of(Person.class, "outer", List.of("id")))
+                                .in(emptyProjection))
+                        .build())
+        );
+        assertThrows(
+                QueryException.class,
+                () -> reader.toSqlFragment(SelectQueryBuilder.builder()
+                        .select(of(Person.class, "outer", List.of("id")))
+                        .from(of(Person.class, "outer"))
+                        .where(builder -> builder.where(of(Person.class, "outer", List.of("id")))
+                                .in(correlated))
+                        .build())
+        );
+    }
+
+    @Test
+    void snapshotsInValuesBeforeRendering() {
+        List<Object> values = new ArrayList<>(java.util.Arrays.asList(4, null, 9));
+        Select query = SelectQueryBuilder.builder()
+                .select(of(Person.class, "p", List.of("id")))
+                .from(of(Person.class, "p"))
+                .where(builder -> builder.where(of(Person.class, "p", List.of("id"))).in(values))
+                .build();
+        values.set(0, 100);
+
+        SqlFragment rendered = reader.toSqlFragment(query);
+
+        assertEquals(java.util.Arrays.asList(4, null, 9), rendered.parameters());
+    }
+
+    @Test
+    void rendersSubqueriesInJoinOnExpressions() {
+        Select subquery = SelectQueryBuilder.builder()
+                .select(of(Person.class, "sub", List.of("departmentId")))
+                .from(of(Person.class, "sub"))
+                .where(builder -> builder.where(of(Person.class, "sub", List.of("age")))
+                        .greaterThan(18))
+                .build();
+        Select query = SelectQueryBuilder.builder()
+                .select(of(Person.class, "p", List.of("id")))
+                .from(of(Person.class, "p"))
+                .joins(SelectQueryBuilder.join(
+                        JoinType.INNER_JOIN,
+                        of(Person.class, "q"),
+                        on -> on.where(of(Person.class, "q", List.of("departmentId")))
+                                .in(subquery)
+                ))
+                .build();
+
+        SqlFragment rendered = reader.toSqlFragment(query);
+
+        assertEquals(
+                "select \"p\".\"id\" from \"people\" as \"p\" inner join \"people\" as \"q\" "
+                        + "on \"q\".\"department_id\" in (select \"sub\".\"department_id\" "
+                        + "from \"people\" as \"sub\" where \"sub\".\"age\" > ?)",
+                rendered.sql()
+        );
+        assertEquals(List.of(18), rendered.parameters());
+    }
+
+    @Test
+    void preservesNullsAndDoesNotInterpolateInValuesIntoSql() {
+        String hostile = "1) OR TRUE --";
+        Select query = SelectQueryBuilder.builder()
+                .select(of(Person.class, "p", List.of("id")))
+                .from(of(Person.class, "p"))
+                .where(builder -> builder.where(of(Person.class, "p", List.of("id")))
+                        .notIn(java.util.Arrays.asList(1, null, hostile)))
+                .build();
+
+        SqlFragment rendered = reader.toSqlFragment(query);
+
+        assertEquals(
+                "select \"p\".\"id\" from \"people\" as \"p\" where \"p\".\"id\" not in (?, ?, ?)",
+                rendered.sql()
+        );
+        assertEquals(java.util.Arrays.asList(1, null, hostile), rendered.parameters());
+        assertFalse(rendered.sql().contains(hostile));
+    }
+
+    @Test
     void quotesAliasesRatherThanEmittingTheirContentsAsSql() {
         String alias = "p\" OR  TRUE --";
         Select query = SelectQueryBuilder.builder()
@@ -483,7 +726,7 @@ class SelectQueryReaderTest {
                 .build();
 
         assertEquals(
-                "select \"p\"\" OR  TRUE --\".\"id\" from \"people\" as \"p\"\" OR  TRUE --\"",
+                "select \"p\"\" OR  TRUE --\".\"id\"\nfrom \"people\" as \"p\"\" OR  TRUE --\"",
                 reader.read(query)
         );
     }

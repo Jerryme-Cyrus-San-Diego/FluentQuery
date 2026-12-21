@@ -1,11 +1,13 @@
 package fluentquery.v1.reader;
 
 import fluentquery.v1.clause.Expression;
+import fluentquery.v1.clause.Select;
 import fluentquery.v1.clause.operators.*;
 import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import static java.util.Objects.requireNonNull;
 
@@ -15,21 +17,28 @@ public class ExpressionReader implements ClauseReader<Expression> {
 
     private final ColumnReader columnReader;
 
-    private void appendExpression(Expression expression, StringBuilder sql, List<Object> parameters) {
+    private void appendExpression(
+            Expression expression,
+            StringBuilder sql,
+            List<Object> parameters,
+            Function<Select, SqlFragment> subqueryRenderer
+    ) {
         switch (expression) {
             case Expression.ColValComparison c -> appendColValComp(c, sql, parameters);
             case Expression.ColumnComparison c -> appendColumnComp(c, sql);
             case Expression.Between c -> appendBetween(c, sql, parameters);
+            case Expression.InValues c -> appendInValues(c, sql, parameters);
+            case Expression.InSubquery c -> appendInSubquery(c, sql, parameters, subqueryRenderer);
             case Expression.LogicalExpression  c -> {
                 sql.append("(");
-                appendExpression(c.leftExpression(), sql, parameters);
+                appendExpression(c.leftExpression(), sql, parameters, subqueryRenderer);
                 sql.append(appropriateLogicalOperator(c.operator()));
-                appendExpression(c.rightExpression(), sql, parameters);
+                appendExpression(c.rightExpression(), sql, parameters, subqueryRenderer);
                 sql.append(")");
             }
             case Expression.NotExpression c -> {
                 sql.append("not (");
-                appendExpression(c.expression(), sql, parameters);
+                appendExpression(c.expression(), sql, parameters, subqueryRenderer);
                 sql.append(")");
             }
             default -> throw new IllegalStateException("Unexpected value: " + expression);
@@ -46,6 +55,33 @@ public class ExpressionReader implements ClauseReader<Expression> {
         sql.append(columnReader.read(between.column())).append(" between ? and ?");
         parameters.add(between.lowerBound());
         parameters.add(between.upperBound());
+    }
+
+    private void appendInValues(Expression.InValues in, StringBuilder sql, List<Object> parameters) {
+        sql.append(columnReader.read(in.column()))
+                .append(in.negated() ? " not in (" : " in (");
+        for (int i = 0; i < in.values().size(); i++) {
+            if (i > 0) {
+                sql.append(", ");
+            }
+            sql.append("?");
+        }
+        sql.append(")");
+        parameters.addAll(in.values());
+    }
+
+    private void appendInSubquery(
+            Expression.InSubquery in,
+            StringBuilder sql,
+            List<Object> parameters,
+            Function<Select, SqlFragment> subqueryRenderer
+    ) {
+        SqlFragment subquery = subqueryRenderer.apply(in.query());
+        sql.append(columnReader.read(in.column()))
+                .append(in.negated() ? " not in (" : " in (")
+                .append(subquery.sql())
+                .append(")");
+        parameters.addAll(subquery.parameters());
     }
 
     private void appendColValComp(Expression.ColValComparison colVal, StringBuilder sb, List<Object> parameters) {
@@ -114,10 +150,18 @@ public class ExpressionReader implements ClauseReader<Expression> {
 
     /** Renders SQL and returns its values separately, ordered by placeholder position. */
     public SqlFragment readParameterized(Expression clause) {
+        return readParameterized(clause, query -> {
+            throw new IllegalStateException("Rendering an IN subquery requires a SELECT query reader");
+        });
+    }
+
+    /** Renders SQL and values, recursively rendering nested SELECTs through the supplied callback. */
+    public SqlFragment readParameterized(Expression clause, Function<Select, SqlFragment> subqueryRenderer) {
         requireNonNull(clause);
+        requireNonNull(subqueryRenderer);
         StringBuilder sql = new StringBuilder();
         List<Object> parameters = new ArrayList<>();
-        appendExpression(clause, sql, parameters);
+        appendExpression(clause, sql, parameters, subqueryRenderer);
         return new SqlFragment(sql.toString(), parameters);
     }
 }

@@ -5,6 +5,7 @@ import fluentquery.v1.clause.Expression;
 import fluentquery.v1.clause.Join;
 import fluentquery.v1.clause.Select;
 import fluentquery.v1.exception.QueryException;
+import fluentquery.v1.utils.TextUtils;
 import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
@@ -68,7 +69,7 @@ public class SelectQueryReader implements QueryReader<Select> {
 
         if (joins != null) {
             for (Join join : joins) {
-                SqlFragment joinFragment = joinReader.readParameterized(join);
+                SqlFragment joinFragment = joinReader.readParameterized(join, this::toSqlFragment);
                 sql.append(joinFragment.sql());
                 parameters.addAll(joinFragment.parameters());
             }
@@ -76,7 +77,7 @@ public class SelectQueryReader implements QueryReader<Select> {
 
         if (query.where() != null) {
             validateExpression(query.where(), aliases);
-            SqlFragment where = expressionReader.readParameterized(query.where());
+            SqlFragment where = expressionReader.readParameterized(query.where(), this::toSqlFragment);
             sql.append(" where ").append(where.sql());
             parameters.addAll(where.parameters());
         }
@@ -100,6 +101,12 @@ public class SelectQueryReader implements QueryReader<Select> {
         return new SqlFragment(sql.toString().trim(), parameters);
     }
 
+    /** Returns formatted SQL for readable console output. */
+    @Override
+    public String read(Select query) {
+        return TextUtils.formatQuery(toSqlFragment(query).sql());
+    }
+
     private void registerAlias(String alias, Class<?> entityClass, Map<String, Class<?>> aliases) {
         requireNonNull(entityClass, "Table entity class cannot be null");
         if (alias == null || alias.isBlank()) {
@@ -118,11 +125,27 @@ public class SelectQueryReader implements QueryReader<Select> {
                 validateColumn(comparison.rightColumn(), aliases);
             }
             case Expression.Between between -> validateColumn(between.column(), aliases);
+            case Expression.InValues in -> validateColumn(in.column(), aliases);
+            case Expression.InSubquery in -> {
+                validateColumn(in.column(), aliases);
+                validateSingleColumnProjection(in.query());
+            }
             case Expression.LogicalExpression logical -> {
                 validateExpression(logical.leftExpression(), aliases);
                 validateExpression(logical.rightExpression(), aliases);
             }
             case Expression.NotExpression not -> validateExpression(not.expression(), aliases);
+        }
+    }
+
+    private void validateSingleColumnProjection(Select query) {
+        int selectedColumnCount = 0;
+        for (ColumnRef column : query.columns()) {
+            requireNonNull(column, "Subquery selected column cannot be null");
+            selectedColumnCount += column.columnsToInclude().size();
+        }
+        if (selectedColumnCount != 1) {
+            throw new QueryException("IN subquery must select exactly one column");
         }
     }
 
