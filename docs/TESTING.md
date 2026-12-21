@@ -47,14 +47,23 @@ The `SelectQueryReaderTest` suite checks:
   emitted or accepted; ON-based joins verify the required ON expression.
 - Comparison operators (`=`, `!=`, `>`, `<`, `>=`, `<=`) are covered for both
   bound values and column-to-column expressions.
-- Text operators LIKE, ILIKE, and SIMILAR TO are covered with bound values.
+- Text operators LIKE, ILIKE, and SIMILAR TO are covered with bound values;
+  ILIKE and SIMILAR TO are PostgreSQL-specific.
 - AND/OR logical expressions and NOT expressions are covered.
-- Unsupported predicate operators IN, NOT IN, EXISTS, NOT EXISTS, and IS NULL
-  are covered as explicit rejection tests. BETWEEN is intentionally excluded
-  until dedicated predicate support is implemented.
+- BETWEEN is represented by its own expression node; lower and upper values
+  are bound separately and in order, including null bounds and negation.
+- Logical and predicate operators are rejected at expression construction
+  unless used in their dedicated expression form. Unsupported predicate
+  operators IN, NOT IN, EXISTS, NOT EXISTS, and IS NULL are covered.
+
+`SqlFragmentTest` verifies null validation, immutable parameter snapshots,
+placeholder-order binding, null connection rejection, and statement cleanup
+when JDBC binding fails.
+`ExpressionOperatorValidationTest` checks logical and predicate operator
+rejection on both value and column comparisons.
 
 `testing.repository.PersonRepositoryTest` exercises the API from a small
-repository layer: repository methods return `ParameterizedQuery` instances
+repository layer: repository methods return `SqlFragment` instances
 with expected SQL and bind values. These repository tests validate query
 construction only; they do not execute SQL against a database or map result
 rows to entities.

@@ -76,8 +76,8 @@ try (var statement = queryReader.toPreparedStatement(connection, query);
 }
 ```
 
-`toParameterizedQuery(query)` returns a `ParameterizedQuery` containing SQL
-with `?` placeholders and an immutable list of values in placeholder order.
+`toSqlFragment(query)` returns a `SqlFragment` containing SQL with `?`
+placeholders and an immutable list of values in placeholder order.
 `toPreparedStatement(connection, query)` creates a `PreparedStatement` and binds
 each value with `setObject`. `read(query)` returns only the SQL text; it does
 not include or bind the associated values and should not be used by itself for
@@ -85,6 +85,8 @@ execution.
 
 For callback-based join conditions, use `SelectQueryBuilder.join(type, table,
 expressionBuilder -> ...)`; `Join` itself is a data-only query clause.
+For inclusive range checks, use `.between(lowerBound, upperBound)`; each bound
+is passed separately as a prepared-statement parameter.
 
 Comparison values are bound rather than concatenated into SQL. Table and
 column names are resolved from entity metadata and quoted as PostgreSQL
@@ -147,8 +149,9 @@ database.
 
 Implemented: annotated table/column mapping, explicit field projections,
 comparison and PostgreSQL text-match expressions, logical expressions and
-negation, table joins, parameterized `LIMIT`/`OFFSET`, scalar SELECT result
-mapping, and explicitly projected to-one relationship mapping.
+negation, parameterized `BETWEEN`, table joins, parameterized `LIMIT`/`OFFSET`,
+scalar SELECT result mapping, and explicitly projected to-one relationship
+mapping.
 
 Not implemented or incomplete: `INSERT`, subqueries, automatic relationship
 join generation, collection relationship hydration, schema-qualified table
