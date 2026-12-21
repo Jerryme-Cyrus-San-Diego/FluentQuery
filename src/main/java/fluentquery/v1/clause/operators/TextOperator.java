@@ -1,8 +1,11 @@
 package fluentquery.v1.clause.operators;
 
-/** PostgreSQL text matching operators available to expression nodes. */
+/**
+ * SQL text matching operators available to expression nodes.
+ * ILIKE and SIMILAR_TO are PostgreSQL-specific.
+ */
 public enum TextOperator
-        implements PostgresSqlBooleanOperator {
+        implements SqlOperator {
     LIKE,
     ILIKE,
     SIMILAR_TO

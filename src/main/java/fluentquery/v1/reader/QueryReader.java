@@ -1,7 +1,6 @@
-package fluentquery.v1.reader.central;
+package fluentquery.v1.reader;
 
-import fluentquery.v1.models.Query;
-import fluentquery.v1.reader.ClauseReader;
+import fluentquery.v1.clause.Query;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,17 +10,17 @@ import java.sql.SQLException;
 public interface QueryReader<T extends Query> extends ClauseReader<T> {
 
     /** Returns SQL text and the ordered values for all placeholders. */
-    ParameterizedQuery toParameterizedQuery(T query);
+    SqlFragment toSqlFragment(T query);
 
-    /** Returns SQL text only; use {@link #toParameterizedQuery(Query)} for execution. */
+    /** Returns SQL text only; use {@link #toSqlFragment(Query)} for execution. */
     @Override
     default String read(T query) {
-        return toParameterizedQuery(query).sql();
+        return toSqlFragment(query).sql();
     }
 
     /** Prepares and binds this query on the supplied JDBC connection. */
     default PreparedStatement toPreparedStatement(Connection connection, T query) throws SQLException {
-        return toParameterizedQuery(query).prepare(connection);
+        return toSqlFragment(query).prepare(connection);
     }
 
 }

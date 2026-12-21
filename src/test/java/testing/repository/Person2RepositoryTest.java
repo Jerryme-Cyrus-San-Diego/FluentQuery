@@ -4,8 +4,8 @@ import fluentquery.v1.reader.ColumnReader;
 import fluentquery.v1.reader.ExpressionReader;
 import fluentquery.v1.reader.JoinReader;
 import fluentquery.v1.reader.TableReader;
-import fluentquery.v1.reader.central.ParameterizedQuery;
-import fluentquery.v1.reader.central.SelectQueryReader;
+import fluentquery.v1.reader.SqlFragment;
+import fluentquery.v1.reader.SelectQueryReader;
 import fluentquery.v1.reader.reflect.FieldResolver;
 import fluentquery.v1.reader.reflect.TypeResolver;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +44,7 @@ class Person2RepositoryTest {
 
     @Test
     void buildsPersonLookupWithDepartmentJoin() {
-        ParameterizedQuery query = queryReader.toParameterizedQuery(repository.queryById(1L));
+        SqlFragment query = queryReader.toSqlFragment(repository.queryById(1L));
 
         assertEquals(
                 "select \"p\".\"id\" as \"p__id\", \"p\".\"name\" as \"p__name\", "

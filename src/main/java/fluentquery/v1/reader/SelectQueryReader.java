@@ -1,15 +1,10 @@
-package fluentquery.v1.reader.central;
+package fluentquery.v1.reader;
 
-import fluentquery.v1.builder.QueryException;
-import fluentquery.v1.clause.Column;
+import fluentquery.v1.clause.ColumnRef;
 import fluentquery.v1.clause.Expression;
 import fluentquery.v1.clause.Join;
-import fluentquery.v1.models.Select;
-import fluentquery.v1.reader.ColumnReader;
-import fluentquery.v1.reader.ExpressionReader;
-import fluentquery.v1.reader.JoinReader;
-import fluentquery.v1.reader.SqlFragment;
-import fluentquery.v1.reader.TableReader;
+import fluentquery.v1.clause.Select;
+import fluentquery.v1.exception.QueryException;
 import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
@@ -31,7 +26,7 @@ public class SelectQueryReader implements QueryReader<Select> {
 
     /** Renders projection, source, joins, predicates, and pagination. */
     @Override
-    public ParameterizedQuery toParameterizedQuery(Select query) {
+    public SqlFragment toSqlFragment(Select query) {
         requireNonNull(query, "Query cannot be null");
         requireNonNull(query.from(), "SELECT query must include a FROM table");
         Map<String, Class<?>> aliases = new HashMap<>();
@@ -58,7 +53,7 @@ public class SelectQueryReader implements QueryReader<Select> {
         StringJoiner selectedColumns = new StringJoiner(", ");
         // Multiple entity projections need distinct labels so the row mapper can route each column.
         boolean labelProjections = query.columns().size() > 1;
-        for (Column column : query.columns()) {
+        for (ColumnRef column : query.columns()) {
             requireNonNull(column, "Selected column cannot be null");
             validateColumn(column, aliases);
             selectedColumns.add(labelProjections
@@ -102,7 +97,7 @@ public class SelectQueryReader implements QueryReader<Select> {
             parameters.add(query.offset().offset());
         }
 
-        return new ParameterizedQuery(sql.toString().trim(), parameters);
+        return new SqlFragment(sql.toString().trim(), parameters);
     }
 
     private void registerAlias(String alias, Class<?> entityClass, Map<String, Class<?>> aliases) {
@@ -122,6 +117,7 @@ public class SelectQueryReader implements QueryReader<Select> {
                 validateColumn(comparison.leftColumn(), aliases);
                 validateColumn(comparison.rightColumn(), aliases);
             }
+            case Expression.Between between -> validateColumn(between.column(), aliases);
             case Expression.LogicalExpression logical -> {
                 validateExpression(logical.leftExpression(), aliases);
                 validateExpression(logical.rightExpression(), aliases);
@@ -130,7 +126,7 @@ public class SelectQueryReader implements QueryReader<Select> {
         }
     }
 
-    private void validateColumn(Column column, Map<String, Class<?>> aliases) {
+    private void validateColumn(ColumnRef column, Map<String, Class<?>> aliases) {
         requireNonNull(column, "Expression column cannot be null");
         Class<?> tableClass = aliases.get(column.tableAlias());
         if (tableClass == null) {

@@ -19,6 +19,7 @@ public class ExpressionReader implements ClauseReader<Expression> {
         switch (expression) {
             case Expression.ColValComparison c -> appendColValComp(c, sql, parameters);
             case Expression.ColumnComparison c -> appendColumnComp(c, sql);
+            case Expression.Between c -> appendBetween(c, sql, parameters);
             case Expression.LogicalExpression  c -> {
                 sql.append("(");
                 appendExpression(c.leftExpression(), sql, parameters);
@@ -39,6 +40,12 @@ public class ExpressionReader implements ClauseReader<Expression> {
         sb.append(columnReader.read(column.leftColumn()));
         sb.append(appropriateOperator(column.operator()));
         sb.append(columnReader.read(column.rightColumn()));
+    }
+
+    private void appendBetween(Expression.Between between, StringBuilder sql, List<Object> parameters) {
+        sql.append(columnReader.read(between.column())).append(" between ? and ?");
+        parameters.add(between.lowerBound());
+        parameters.add(between.upperBound());
     }
 
     private void appendColValComp(Expression.ColValComparison colVal, StringBuilder sb, List<Object> parameters) {
@@ -77,7 +84,7 @@ public class ExpressionReader implements ClauseReader<Expression> {
         };
     }
 
-    private String appropriateOperator(PostgresSqlBooleanOperator operator) {
+    private String appropriateOperator(SqlOperator operator) {
         return switch (operator) {
             case LogicalOperator    oper -> appropriateLogicalOperator(oper);
             case TextOperator       oper -> appropriateTextOperator(oper);

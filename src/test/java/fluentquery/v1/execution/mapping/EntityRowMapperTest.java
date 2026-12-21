@@ -1,4 +1,4 @@
-package fluentquery.v1.reader.mapping;
+package fluentquery.v1.execution.mapping;
 
 import org.junit.jupiter.api.Test;
 import fluentquery.v1.annotations.JoinColumn;

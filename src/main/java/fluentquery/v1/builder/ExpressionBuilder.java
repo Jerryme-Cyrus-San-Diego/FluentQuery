@@ -1,6 +1,6 @@
 package fluentquery.v1.builder;
 
-import fluentquery.v1.clause.Column;
+import fluentquery.v1.clause.ColumnRef;
 import fluentquery.v1.clause.Expression;
 import fluentquery.v1.clause.operators.LogicalOperator;
 
@@ -13,7 +13,7 @@ public class ExpressionBuilder {
 
     private Expression expression;
 
-    public ConditionBuilder where(Column column) {
+    public ConditionBuilder where(ColumnRef column) {
         return new ConditionBuilder(this, column, null);
     }
 
@@ -26,12 +26,12 @@ public class ExpressionBuilder {
         expression = new Expression.LogicalExpression(expression, oper, next);
     }
 
-    public ConditionBuilder and(Column column) {
+    public ConditionBuilder and(ColumnRef column) {
         requireNonNull(column);
         return new ConditionBuilder(this, column, LogicalOperator.AND);
     }
 
-    public ConditionBuilder or(Column column) {
+    public ConditionBuilder or(ColumnRef column) {
         requireNonNull(column);
         return new ConditionBuilder(this, column, LogicalOperator.OR);
     }

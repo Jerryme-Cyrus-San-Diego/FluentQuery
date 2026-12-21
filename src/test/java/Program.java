@@ -1,20 +1,20 @@
 import fluentquery.v1.builder.SelectQueryBuilder;
-import fluentquery.v1.clause.Column;
-import fluentquery.v1.clause.Table;
-import fluentquery.v1.models.Select;
+import fluentquery.v1.clause.ColumnRef;
+import fluentquery.v1.clause.TableRef;
+import fluentquery.v1.clause.Select;
 import fluentquery.v1.reader.ColumnReader;
 import fluentquery.v1.reader.ExpressionReader;
 import fluentquery.v1.reader.JoinReader;
 import fluentquery.v1.reader.TableReader;
-import fluentquery.v1.reader.central.SelectQueryReader;
+import fluentquery.v1.reader.SelectQueryReader;
 import fluentquery.v1.reader.reflect.FieldResolver;
 import fluentquery.v1.reader.reflect.TypeResolver;
 import testing.Person;
 
 import java.util.List;
 
-import static fluentquery.v1.clause.Column.column;
-import static fluentquery.v1.clause.Table.table;
+import static fluentquery.v1.clause.ColumnRef.of;
+import static fluentquery.v1.clause.TableRef.of;
 
 /** Manual console example for rendering a SELECT query against the Person mapping. */
 public class Program {
@@ -28,8 +28,8 @@ public class Program {
 
         Select select = SelectQueryBuilder
                 .builder()
-                .select(column(Person.class, "p", List.of("name", "id", "age", "departmentId")))
-                .from(table(Person.class, "p"))
+                .select(of(Person.class, "p", List.of("name", "id", "age", "departmentId")))
+                .from(of(Person.class, "p"))
                 .build();
 
         System.out.println(sqr.read(select));

@@ -11,6 +11,11 @@ Run all unit tests from the project root:
 mvn test
 ```
 
+Query models and clauses are in `fluentquery.v1.clause`; SQL readers and
+parameterized query values are in `fluentquery.v1.reader`; JDBC execution and
+row mapping are in `fluentquery.v1.execution` and
+`fluentquery.v1.execution.mapping`. Tests follow those package boundaries.
+
 Generate the API documentation with:
 
 ```shell
@@ -34,25 +39,43 @@ The `SelectQueryReaderTest` suite checks:
 - `OUTER_JOIN` renders as PostgreSQL `FULL OUTER JOIN`.
 - Empty projections, invalid comparison operators, and negative pagination are
   rejected even when query records are constructed directly.
+- Pagination tests verify standalone LIMIT, LIMIT before OFFSET, placeholder
+  and value ordering, zero and maximum integer values, and rejection of
+  negative values by both the builder and the reader when given direct models.
 - All join variants are covered: LEFT, RIGHT, NORMAL, INNER, OUTER/FULL,
   NATURAL, and CROSS. NATURAL and CROSS joins verify that no ON expression is
   emitted or accepted; ON-based joins verify the required ON expression.
 - Comparison operators (`=`, `!=`, `>`, `<`, `>=`, `<=`) are covered for both
   bound values and column-to-column expressions.
-- Text operators LIKE, ILIKE, and SIMILAR TO are covered with bound values.
+- Text operators LIKE, ILIKE, and SIMILAR TO are covered with bound values;
+  ILIKE and SIMILAR TO are PostgreSQL-specific.
 - AND/OR logical expressions and NOT expressions are covered.
-- Unsupported predicate operators IN, NOT IN, EXISTS, NOT EXISTS, and IS NULL
-  are covered as explicit rejection tests. BETWEEN is intentionally excluded
-  until dedicated predicate support is implemented.
+- BETWEEN is represented by its own expression node; lower and upper values
+  are bound separately and in order, including null bounds and negation.
+- Logical and predicate operators are rejected at expression construction
+  unless used in their dedicated expression form. Unsupported predicate
+  operators IN, NOT IN, EXISTS, NOT EXISTS, and IS NULL are covered.
+
+`SqlFragmentTest` verifies null validation, immutable parameter snapshots,
+placeholder-order binding, null connection rejection, and statement cleanup
+when JDBC binding fails.
+`ExpressionOperatorValidationTest` checks logical and predicate operator
+rejection on both value and column comparisons.
 
 `testing.repository.PersonRepositoryTest` exercises the API from a small
-repository layer: repository methods return `ParameterizedQuery` instances
+repository layer: repository methods return `SqlFragment` instances
 with expected SQL and bind values. These repository tests validate query
 construction only; they do not execute SQL against a database or map result
 rows to entities.
 
 `TableScannerTest` checks that table and schema annotation values are retained
 separately by annotation scanning.
+
+`EntityFieldCacheTest` checks that mapped SQL-column names are distinct from
+normalized Java field names, explicit and default column naming work, static,
+synthetic, relationship, and join-column-only fields are excluded, empty
+entities produce empty caches, concurrent callers share cached mappings, cache
+entries are reused, and returned collections cannot be modified.
 
 `JoinColumnScannerTest`, `EntityRowMapperTest`, and `JdbcSelectExecutorTest`
 verify relationship-key metadata, private no-argument construction and scalar

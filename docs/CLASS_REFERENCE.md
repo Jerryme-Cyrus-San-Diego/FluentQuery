@@ -38,18 +38,17 @@ documentation in place.
 Relationship annotations and schema metadata are not currently consumed by
 query generation.
 
-## Query builders and models
+## Query builders and query clauses
 
 | Type | Role |
 |---|---|
-| `builder.SelectQueryBuilder` | Entry point for constructing a SELECT model. |
+| `builder.SelectQueryBuilder` | Entry point for constructing a SELECT model; `join(type, table, callback)` builds callback-based ON expressions. |
 | `builder.SelectQueryBuilder.Builder` | Accumulates projection, source, join, condition, and pagination clauses. |
 | `builder.ExpressionBuilder` | Builds logical and negated expression trees. |
-| `builder.ConditionBuilder` | Adds a value or column comparison for a selected column. |
-| `builder.QueryException` | Reports invalid query structure or unresolved metadata. |
-| `models.Query` | Marker interface for top-level query models. |
-| `models.Select` | Immutable model of a SELECT statement. |
-| `models.Insert` | Empty placeholder; INSERT support is not implemented. |
+| `builder.ConditionBuilder` | Adds value/column comparisons and parameterized BETWEEN expressions. |
+| `clause.Query` | Marker interface for top-level query clauses. |
+| `clause.Select` | Immutable model of a SELECT statement. |
+| `clause.Insert` | Empty placeholder; TODO lists the target table, columns, values, builder, reader, and executor still needed for INSERT. |
 
 ## Query clauses and operators
 
@@ -57,22 +56,23 @@ query generation.
 |---|---|
 | `clause.Clause` | Marker for query syntax elements. |
 | `clause.Aliasable` | Marker for clauses referring to a table alias. |
-| `clause.Column` | Selects mapped Java fields under a table alias. |
-| `clause.Table` | References an entity-backed table and alias. |
-| `clause.Join` | Holds a joined table, join type, and ON expression. |
+| `clause.ColumnRef` | Selects mapped Java fields under a table alias. |
+| `clause.TableRef` | References an entity-backed table and alias. |
+| `clause.Join` | Data-only record holding a joined table, join type, and ON expression. |
 | `clause.JoinType` | Enumerates supported SQL join forms. |
 | `clause.Limit` | Immutable row limit. |
 | `clause.Offset` | Immutable row offset. |
 | `clause.Expression` | Sealed expression-tree contract. |
-| `clause.Expression.ColValComparison` | Compares a mapped column to a bound value. |
-| `clause.Expression.ColumnComparison` | Compares two mapped columns. |
+| `clause.Expression.ColValComparison` | Compares a mapped column to a bound value using comparison or text operators only. |
+| `clause.Expression.ColumnComparison` | Compares two mapped columns; accepts comparison operators only. |
+| `clause.Expression.Between` | Checks a mapped column against two independently bound inclusive range endpoints. |
 | `clause.Expression.LogicalExpression` | Combines expressions using AND/OR. |
 | `clause.Expression.NotExpression` | Negates an expression. |
-| `clause.operators.PostgresSqlBooleanOperator` | Sealed operator marker for SQL boolean expressions. |
+| `clause.operators.SqlOperator` | Database-neutral sealed operator marker. |
 | `clause.operators.ComparisonOperator` | Equality and ordering operators. |
 | `clause.operators.LogicalOperator` | AND/OR operators. |
-| `clause.operators.TextOperator` | PostgreSQL LIKE-family operators. |
-| `clause.operators.PredicateOperator` | Reserved predicate operators; current value-comparison rendering rejects them until dedicated support exists. |
+| `clause.operators.TextOperator` | LIKE-family operators; ILIKE and SIMILAR_TO are PostgreSQL-specific. |
+| `clause.operators.PredicateOperator` | Reserved predicate operators rejected by comparison expression constructors; BETWEEN has its own expression node. |
 
 ## SQL readers and parameter binding
 
@@ -84,13 +84,12 @@ query generation.
 | `reader.TableReader` | Resolves and quotes table references and aliases. |
 | `reader.ExpressionReader` | Renders expression trees and collects ordered values. |
 | `reader.JoinReader` | Renders joins and carries ON-expression parameters. |
-| `reader.SqlFragment` | Immutable SQL fragment and its ordered parameter values. |
+| `reader.SqlFragment` | Immutable SQL and ordered parameter values; validates inputs and prepares/binds a JDBC statement. |
 | `reader.SqlIdentifier` | Quotes a single PostgreSQL identifier. |
-| `reader.central.QueryReader` | Query-level contract for SQL, parameter values, and JDBC preparation. |
-| `reader.central.SelectQueryReader` | Renders SELECT models, joins, predicates, and pagination, validating column aliases and mapped entity types. |
-| `reader.central.ParameterizedQuery` | Immutable SQL/value pair with a JDBC `PreparedStatement` helper. |
-| `reader.central.JdbcSelectExecutor` | Executes a SELECT and maps result rows to typed entities or an optional first entity, including explicitly projected to-one relationships. |
-| `reader.mapping.EntityRowMapper` | Instantiates entities with a no-argument constructor and maps selected scalar columns and explicitly projected to-one relationships. |
+| `reader.QueryReader` | Query-level contract returning a `SqlFragment`, SQL text, or prepared statement. |
+| `reader.SelectQueryReader` | Renders SELECT models, joins, predicates, and pagination, validating column aliases and mapped entity types. |
+| `execution.JdbcSelectExecutor` | Executes a SELECT and maps result rows to typed entities or an optional first entity, including explicitly projected to-one relationships. |
+| `execution.mapping.EntityRowMapper` | Instantiates entities with a no-argument constructor and maps selected scalar columns and explicitly projected to-one relationships. |
 
 ## Reflection and utility types
 
@@ -102,6 +101,12 @@ query generation.
 | `reader.reflect.cache.TypeNameCache` | Caches normalized table names by entity class. |
 | `utils.ListUtils` | Creates immutable list snapshots. |
 | `utils.TextUtils` | Converts Java identifiers to snake case. |
+
+## Exceptions
+
+| Type | Role |
+|---|---|
+| `exception.QueryException` | Reports invalid query structure or unresolved metadata. |
 
 ## Test and example classes
 
@@ -115,9 +120,11 @@ query generation.
 | `testing.repository.PersonRepositoryTest` | Repository-level unit tests for lookup SQL and parameters. |
 | `testing.repository.Person2Repository` | Parameterized person lookup with a left join and explicit department projection; maps the joined result. |
 | `testing.repository.Person2RepositoryTest` | Offline repository mapping test plus a configured-database integration test. |
-| `fluentquery.v1.reader.central.SelectQueryReaderTest` | Unit tests for SQL generation and parameter binding. |
-| `fluentquery.v1.reader.central.JdbcSelectExecutorTest` | Unit tests for JDBC query execution, row mapping, and resource closure. |
-| `fluentquery.v1.reader.mapping.EntityRowMapperTest` | Unit tests for scalar field mapping and untouched relationship/unselected fields. |
+| `fluentquery.v1.reader.SelectQueryReaderTest` | Unit tests for SQL generation and parameter binding. |
+| `fluentquery.v1.reader.SqlFragmentTest` | Tests SQL/parameter validation, immutable snapshots, statement binding, and JDBC failure cleanup. |
+| `fluentquery.v1.clause.ExpressionOperatorValidationTest` | Tests rejected operator families at expression construction. |
+| `fluentquery.v1.execution.JdbcSelectExecutorTest` | Unit tests for JDBC query execution, row mapping, and resource closure. |
+| `fluentquery.v1.execution.mapping.EntityRowMapperTest` | Unit tests for scalar field mapping and untouched relationship/unselected fields. |
 | `fluentquery.v1.annotations.scanner.JoinColumnScannerTest` | Unit tests for relationship join-column metadata and LAZY defaults. |
 | `fluentquery.v1.annotations.scanner.TableScannerTest` | Unit tests for table annotation metadata extraction. |
 | `SelectQueryReaderTest.OtherEntity` | Secondary mapped fixture used to test alias/entity consistency. |

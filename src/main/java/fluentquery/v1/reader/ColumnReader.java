@@ -5,7 +5,7 @@ import fluentquery.v1.annotations.cardinality.ManyToMany;
 import fluentquery.v1.annotations.cardinality.ManyToOne;
 import fluentquery.v1.annotations.cardinality.OneToMany;
 import fluentquery.v1.annotations.cardinality.OneToOne;
-import fluentquery.v1.clause.Column;
+import fluentquery.v1.clause.ColumnRef;
 import fluentquery.v1.reader.reflect.FieldResolver;
 import fluentquery.v1.utils.TextUtils;
 import lombok.RequiredArgsConstructor;
@@ -16,22 +16,22 @@ import java.util.Map;
 
 /** Resolves projected Java fields to safely quoted SQL column references. */
 @RequiredArgsConstructor
-public class ColumnReader implements ClauseReader<Column> {
+public class ColumnReader implements ClauseReader<ColumnRef> {
 
     private final FieldResolver fieldResolver;
 
     /** Renders the selected mapped columns in the requested projection order. */
     @Override
-    public String read(Column clause) {
+    public String read(ColumnRef clause) {
         return read(clause, false);
     }
 
     /** Renders the selected mapped columns with labels prefixed by their table alias. */
-    public String readAliased(Column clause) {
+    public String readAliased(ColumnRef clause) {
         return read(clause, true);
     }
 
-    private String read(Column clause, boolean includeAlias) {
+    private String read(ColumnRef clause, boolean includeAlias) {
         var fieldCache = fieldResolver.getFieldCache(clause.entityReference()); // Java field name -> Field
         var columnCache = fieldResolver.getValue(clause.entityReference());     // SQL col name -> Field
         var included = clause.columnsToInclude();

@@ -2,10 +2,10 @@ package testing.repository;
 
 import fluentquery.v1.builder.SelectQueryBuilder;
 import fluentquery.v1.clause.JoinType;
-import fluentquery.v1.models.Select;
-import fluentquery.v1.reader.central.JdbcSelectExecutor;
-import fluentquery.v1.reader.central.SelectQueryReader;
-import fluentquery.v1.reader.mapping.EntityRowMapper;
+import fluentquery.v1.clause.Select;
+import fluentquery.v1.execution.JdbcSelectExecutor;
+import fluentquery.v1.execution.mapping.EntityRowMapper;
+import fluentquery.v1.reader.SelectQueryReader;
 import lombok.RequiredArgsConstructor;
 import testing.Department;
 import testing.Person;
@@ -16,9 +16,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import static fluentquery.v1.clause.Column.column;
-import static fluentquery.v1.clause.Join.join;
-import static fluentquery.v1.clause.Table.table;
+import static fluentquery.v1.clause.ColumnRef.of;
+import static fluentquery.v1.clause.TableRef.of;
 import static testing.DbConn.conn;
 
 /** Repository that executes a person lookup using the configured SELECT reader. */
@@ -48,17 +47,17 @@ public class Person2Repository {
     Select queryById(Long id) {
         return SelectQueryBuilder.builder()
                 .select(
-                        column(Person.class, "p", List.of("id", "name", "age", "departmentId")),
-                        column(Department.class, "d", List.of("id", "name", "address"))
+                        of(Person.class, "p", List.of("id", "name", "age", "departmentId")),
+                        of(Department.class, "d", List.of("id", "name", "address"))
                 )
-                .from(table(Person.class, "p"))
+                .from(of(Person.class, "p"))
                 .joins(
-                        join(JoinType.LEFT_JOIN, table(Department.class, "d"),
+                        SelectQueryBuilder.join(JoinType.LEFT_JOIN, of(Department.class, "d"),
                                 where -> where.where(
-                                        column(Person.class, "p", List.of("departmentId")))
-                                        .equalToColumn(column(Department.class, "d", List.of("id"))))
+                                        of(Person.class, "p", List.of("departmentId")))
+                                        .equalToColumn(of(Department.class, "d", List.of("id"))))
                 )
-                .where(where -> where.where(column(Person.class, "p", List.of("id"))).equalTo(id))
+                .where(where -> where.where(of(Person.class, "p", List.of("id"))).equalTo(id))
                 .build();
     }
 }

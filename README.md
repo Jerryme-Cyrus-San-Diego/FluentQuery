@@ -3,6 +3,8 @@
 FluentQuery is an early-stage Java 21 library for building PostgreSQL `SELECT`
 statements from immutable query models and entity annotations. It renders SQL
 and keeps user-supplied values separate for JDBC prepared-statement binding.
+Query types live in `clause`, SQL rendering in `reader`, and JDBC execution and
+row mapping in `execution`.
 
 ## Requirements
 
@@ -60,10 +62,10 @@ var queryReader = new SelectQueryReader(
 );
 
 var query = SelectQueryBuilder.builder()
-        .select(Column.column(Person.class, "p", List.of("id", "age")))
-        .from(Table.table(Person.class, "p"))
+        .select(ColumnRef.of(Person.class, "p", List.of("id", "age")))
+        .from(TableRef.of(Person.class, "p"))
         .where(where -> where
-                .where(Column.column(Person.class, "p", List.of("age")))
+                .where(ColumnRef.of(Person.class, "p", List.of("age")))
                 .greaterThan(18))
         .limit(50)
         .build();
@@ -74,12 +76,17 @@ try (var statement = queryReader.toPreparedStatement(connection, query);
 }
 ```
 
-`toParameterizedQuery(query)` returns a `ParameterizedQuery` containing SQL
-with `?` placeholders and an immutable list of values in placeholder order.
+`toSqlFragment(query)` returns a `SqlFragment` containing SQL with `?`
+placeholders and an immutable list of values in placeholder order.
 `toPreparedStatement(connection, query)` creates a `PreparedStatement` and binds
 each value with `setObject`. `read(query)` returns only the SQL text; it does
 not include or bind the associated values and should not be used by itself for
 execution.
+
+For callback-based join conditions, use `SelectQueryBuilder.join(type, table,
+expressionBuilder -> ...)`; `Join` itself is a data-only query clause.
+For inclusive range checks, use `.between(lowerBound, upperBound)`; each bound
+is passed separately as a prepared-statement parameter.
 
 Comparison values are bound rather than concatenated into SQL. Table and
 column names are resolved from entity metadata and quoted as PostgreSQL
@@ -105,8 +112,8 @@ the joined table alias:
 
 ```java
 .select(
-    Column.column(Person.class, "p", List.of("id", "name", "departmentId")),
-    Column.column(Department.class, "d", List.of("id", "name", "address"))
+    ColumnRef.of(Person.class, "p", List.of("id", "name", "departmentId")),
+    ColumnRef.of(Department.class, "d", List.of("id", "name", "address"))
 )
 ```
 
@@ -116,7 +123,7 @@ uses the explicitly projected entity to populate matching `@ManyToOne` or
 `@OneToOne` fields with `@JoinColumn`; a missing left-joined row leaves the
 relationship `null`. Collection relationship hydration is not implemented.
 Do not pass a relationship field such as `department` to
-`Column.column(Person.class, ...)`; `Column` accepts scalar mapped fields only.
+`ColumnRef.of(Person.class, ...)`; `ColumnRef` accepts scalar mapped fields only.
 
 `JdbcSelectExecutor` can execute a SELECT and map each row to a mutable entity:
 
@@ -142,8 +149,9 @@ database.
 
 Implemented: annotated table/column mapping, explicit field projections,
 comparison and PostgreSQL text-match expressions, logical expressions and
-negation, table joins, parameterized `LIMIT`/`OFFSET`, scalar SELECT result
-mapping, and explicitly projected to-one relationship mapping.
+negation, parameterized `BETWEEN`, table joins, parameterized `LIMIT`/`OFFSET`,
+scalar SELECT result mapping, and explicitly projected to-one relationship
+mapping.
 
 Not implemented or incomplete: `INSERT`, subqueries, automatic relationship
 join generation, collection relationship hydration, schema-qualified table

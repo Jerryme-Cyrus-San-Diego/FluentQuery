@@ -2,7 +2,6 @@ package fluentquery.v1.builder;
 
 import fluentquery.v1.clause.*;
 import fluentquery.v1.clause.JoinType;
-import fluentquery.v1.models.Select;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,11 +27,21 @@ public final class SelectQueryBuilder {
         return new Builder();
     }
 
+    /** Creates a join by building its ON expression with the fluent expression builder. */
+    public static Join join(JoinType type, TableRef table, Consumer<ExpressionBuilder> builder) {
+        requireNonNull(type);
+        requireNonNull(table);
+        requireNonNull(builder);
+        ExpressionBuilder expressionBuilder = new ExpressionBuilder();
+        builder.accept(expressionBuilder);
+        return new Join(type, table, expressionBuilder.build());
+    }
+
     /** Accumulates projection, source, join, condition, and pagination clauses. */
     public static class Builder {
 
-        private List<Column> columns;
-        private Table from;
+        private List<ColumnRef> columns;
+        private TableRef from;
         private List<Join> joins;
         private Expression where;
         private Limit limit;
@@ -67,7 +76,7 @@ public final class SelectQueryBuilder {
                 });
         }
 
-        public Builder select(Column... columns) {
+        public Builder select(ColumnRef... columns) {
             this.columns = new ArrayList<>();
             requireNonNull(columns);
             Arrays
@@ -94,7 +103,7 @@ public final class SelectQueryBuilder {
             return this;
         }
 
-        public Builder from(Table table) {
+        public Builder from(TableRef table) {
             requireNonNull(table);
 
             if (from != null) {
@@ -141,7 +150,7 @@ public final class SelectQueryBuilder {
 
             requireNonNull(this.from, "No table to select from.");
 
-            List<Column> columns = this.columns == null
+            List<ColumnRef> columns = this.columns == null
                     ? new ArrayList<>()
                     : new ArrayList<>(this.columns);
 

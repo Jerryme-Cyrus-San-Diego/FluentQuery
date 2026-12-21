@@ -1,4 +1,4 @@
-package fluentquery.v1.builder;
+package fluentquery.v1.exception;
 
 /** Signals invalid query structure or unresolved query metadata during construction/rendering. */
 public class QueryException extends RuntimeException {
