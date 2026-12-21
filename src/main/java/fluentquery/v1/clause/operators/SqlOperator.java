@@ -1,6 +1,6 @@
 package fluentquery.v1.clause.operators;
 
-/** Marker hierarchy for PostgreSQL boolean-expression operators. */
-public sealed interface PostgresSqlBooleanOperator
+/** Neutral marker hierarchy for operators used in SQL expressions. */
+public sealed interface SqlOperator
         permits ComparisonOperator, LogicalOperator, TextOperator, PredicateOperator {
 }

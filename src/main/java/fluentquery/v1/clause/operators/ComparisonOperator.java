@@ -2,7 +2,7 @@ package fluentquery.v1.clause.operators;
 
 /** Relational operators supported by expression builders. */
 public enum ComparisonOperator
-        implements PostgresSqlBooleanOperator {
+        implements SqlOperator {
     GREATER_THAN,
     LESS_THAN,
     EQUALS,

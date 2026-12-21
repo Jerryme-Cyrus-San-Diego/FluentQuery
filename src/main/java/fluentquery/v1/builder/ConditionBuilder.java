@@ -3,7 +3,7 @@ package fluentquery.v1.builder;
 import fluentquery.v1.clause.ColumnRef;
 import fluentquery.v1.clause.Expression;
 import fluentquery.v1.clause.operators.LogicalOperator;
-import fluentquery.v1.clause.operators.PostgresSqlBooleanOperator;
+import fluentquery.v1.clause.operators.SqlOperator;
 import lombok.RequiredArgsConstructor;
 
 import static fluentquery.v1.clause.operators.ComparisonOperator.*;
@@ -18,7 +18,7 @@ public class ConditionBuilder {
     private final ColumnRef column;
     private final LogicalOperator operator;
 
-    private Expression.ColValComparison forColToVal(ColumnRef column, PostgresSqlBooleanOperator operator, Object value) {
+    private Expression.ColValComparison forColToVal(ColumnRef column, SqlOperator operator, Object value) {
         return new Expression.ColValComparison(column, operator, (value));
     }
 

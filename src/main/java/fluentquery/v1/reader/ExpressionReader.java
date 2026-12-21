@@ -84,7 +84,7 @@ public class ExpressionReader implements ClauseReader<Expression> {
         };
     }
 
-    private String appropriateOperator(PostgresSqlBooleanOperator operator) {
+    private String appropriateOperator(SqlOperator operator) {
         return switch (operator) {
             case LogicalOperator    oper -> appropriateLogicalOperator(oper);
             case TextOperator       oper -> appropriateTextOperator(oper);

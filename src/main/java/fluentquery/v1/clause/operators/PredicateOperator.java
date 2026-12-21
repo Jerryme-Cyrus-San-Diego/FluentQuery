@@ -1,7 +1,7 @@
 package fluentquery.v1.clause.operators;
 
 /** Predicate operators reserved for predicate expression support. */
-public enum PredicateOperator implements PostgresSqlBooleanOperator {
+public enum PredicateOperator implements SqlOperator {
     IN,
     NOT_IN,
     EXISTS,

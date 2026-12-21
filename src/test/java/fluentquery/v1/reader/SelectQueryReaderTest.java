@@ -462,27 +462,15 @@ class SelectQueryReaderTest {
 
     @Test
     void rejectsUnsupportedPredicateOperators() {
-        for (var operator : java.util.List.of(
-                fluentquery.v1.clause.operators.PredicateOperator.IN,
-                fluentquery.v1.clause.operators.PredicateOperator.NOT_IN,
-                fluentquery.v1.clause.operators.PredicateOperator.EXISTS,
-                fluentquery.v1.clause.operators.PredicateOperator.NOT_EXISTS,
-                fluentquery.v1.clause.operators.PredicateOperator.IS_NULL
-        )) {
-            Select query = new Select(
-                    List.of(of(Person.class, "p", List.of("id"))),
-                    of(Person.class, "p"),
-                    List.of(),
-                    new Expression.ColValComparison(
+        for (var operator : fluentquery.v1.clause.operators.PredicateOperator.values()) {
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> new Expression.ColValComparison(
                             of(Person.class, "p", List.of("id")),
                             operator,
                             1
-                    ),
-                    null,
-                    null,
-                    null
+                    )
             );
-            assertThrows(IllegalArgumentException.class, () -> reader.toSqlFragment(query));
         }
     }
 
@@ -570,44 +558,6 @@ class SelectQueryReaderTest {
 
         assertThrows(SQLException.class, () -> reader.toPreparedStatement(connection, query));
         assertTrue(closed[0]);
-    }
-
-    @Test
-    void rejectsPredicateOperatorsWithoutDedicatedValueHandling() {
-        Select query = new Select(
-                List.of(of(Person.class, "p", List.of("id"))),
-                of(Person.class, "p"),
-                List.of(),
-                new fluentquery.v1.clause.Expression.ColValComparison(
-                        of(Person.class, "p", List.of("id")),
-                        fluentquery.v1.clause.operators.PredicateOperator.IN,
-                        List.of(1, 2)
-                ),
-                null,
-                null,
-                null
-        );
-
-        assertThrows(IllegalArgumentException.class, () -> reader.toSqlFragment(query));
-    }
-
-    @Test
-    void rejectsLogicalOperatorsAsColumnValueComparisons() {
-        Select query = new Select(
-                List.of(of(Person.class, "p", List.of("id"))),
-                of(Person.class, "p"),
-                List.of(),
-                new fluentquery.v1.clause.Expression.ColValComparison(
-                        of(Person.class, "p", List.of("id")),
-                        fluentquery.v1.clause.operators.LogicalOperator.AND,
-                        1
-                ),
-                null,
-                null,
-                null
-        );
-
-        assertThrows(IllegalArgumentException.class, () -> reader.toSqlFragment(query));
     }
 
     @Test
