@@ -4,7 +4,7 @@ import fluentquery.v1.reader.ColumnReader;
 import fluentquery.v1.reader.ExpressionReader;
 import fluentquery.v1.reader.JoinReader;
 import fluentquery.v1.reader.TableReader;
-import fluentquery.v1.reader.ParameterizedQuery;
+import fluentquery.v1.reader.SqlFragment;
 import fluentquery.v1.reader.SelectQueryReader;
 import fluentquery.v1.reader.reflect.FieldResolver;
 import fluentquery.v1.reader.reflect.TypeResolver;
@@ -36,7 +36,7 @@ class PersonRepositoryTest {
 
     @Test
     void findByIdReturnsSqlAndTheIdParameter() {
-        ParameterizedQuery query = repository.findById(42L);
+        SqlFragment query = repository.findById(42L);
 
         assertEquals(
                 "select \"p\".\"id\", \"p\".\"name\", \"p\".\"age\" "
@@ -48,7 +48,7 @@ class PersonRepositoryTest {
 
     @Test
     void findOlderThanReturnsSqlAndTheAgeParameter() {
-        ParameterizedQuery query = repository.findOlderThan(21);
+        SqlFragment query = repository.findOlderThan(21);
 
         assertEquals(
                 "select \"p\".\"id\", \"p\".\"name\" "
@@ -60,7 +60,7 @@ class PersonRepositoryTest {
 
     @Test
     void findAllWithDepartmentsUsesTheShownSchemaAndKeepsPeopleWithoutDepartments() {
-        ParameterizedQuery query = repository.findAllWithDepartments();
+        SqlFragment query = repository.findAllWithDepartments();
 
         assertEquals(
                 "select \"p\".\"id\" as \"p__id\", \"p\".\"name\" as \"p__name\", "

@@ -54,7 +54,7 @@ class SelectQueryReaderTest {
                         .or(of(Person.class, "p", List.of("id"))).equalTo(77))
                 .build();
 
-        ParameterizedQuery rendered = reader.toParameterizedQuery(query);
+        SqlFragment rendered = reader.toSqlFragment(query);
 
         assertEquals(
                 "select \"p\".\"id\" from \"people\" as \"p\" "
@@ -74,7 +74,7 @@ class SelectQueryReaderTest {
                 .limit(10)
                 .build();
 
-        ParameterizedQuery rendered = reader.toParameterizedQuery(query);
+        SqlFragment rendered = reader.toSqlFragment(query);
 
         assertTrue(rendered.sql().contains("limit ?"));
         assertEquals("select \"p\".\"id\" from \"people\" as \"p\" limit ?", rendered.sql());
@@ -90,7 +90,7 @@ class SelectQueryReaderTest {
                 .offset(4)
                 .build();
 
-        ParameterizedQuery rendered = reader.toParameterizedQuery(query);
+        SqlFragment rendered = reader.toSqlFragment(query);
 
         assertEquals("select \"p\".\"id\" from \"people\" as \"p\" limit ? offset ?", rendered.sql());
         assertEquals(List.of(10, 4), rendered.parameters());
@@ -98,22 +98,22 @@ class SelectQueryReaderTest {
 
     @Test
     void acceptsZeroAndMaximumPaginationValues() {
-        ParameterizedQuery noPagination = reader.toParameterizedQuery(SelectQueryBuilder.builder()
+        SqlFragment noPagination = reader.toSqlFragment(SelectQueryBuilder.builder()
                 .select(of(Person.class, "p", List.of("id")))
                 .from(of(Person.class, "p"))
                 .build());
-        ParameterizedQuery offsetOnly = reader.toParameterizedQuery(SelectQueryBuilder.builder()
+        SqlFragment offsetOnly = reader.toSqlFragment(SelectQueryBuilder.builder()
                 .select(of(Person.class, "p", List.of("id")))
                 .from(of(Person.class, "p"))
                 .offset(4)
                 .build());
-        ParameterizedQuery zeroPagination = reader.toParameterizedQuery(SelectQueryBuilder.builder()
+        SqlFragment zeroPagination = reader.toSqlFragment(SelectQueryBuilder.builder()
                 .select(of(Person.class, "p", List.of("id")))
                 .from(of(Person.class, "p"))
                 .limit(0)
                 .offset(0)
                 .build());
-        ParameterizedQuery maximumPagination = reader.toParameterizedQuery(SelectQueryBuilder.builder()
+        SqlFragment maximumPagination = reader.toSqlFragment(SelectQueryBuilder.builder()
                 .select(of(Person.class, "p", List.of("id")))
                 .from(of(Person.class, "p"))
                 .limit(Integer.MAX_VALUE)
@@ -152,7 +152,7 @@ class SelectQueryReaderTest {
                 .offset(4)
                 .build();
 
-        ParameterizedQuery rendered = reader.toParameterizedQuery(query);
+        SqlFragment rendered = reader.toSqlFragment(query);
         List<Object> boundValues = new ArrayList<>();
         String[] preparedSql = new String[1];
         PreparedStatement statement = (PreparedStatement) Proxy.newProxyInstance(
@@ -193,14 +193,14 @@ class SelectQueryReaderTest {
     }
 
     @Test
-    void preservesNullValuesInTheParameterizedQuery() {
+    void preservesNullValuesInTheSqlFragment() {
         Select query = SelectQueryBuilder.builder()
                 .select(of(Person.class, "p", List.of("id")))
                 .from(of(Person.class, "p"))
                 .where(builder -> builder.where(of(Person.class, "p", List.of("name"))).equalTo(null))
                 .build();
 
-        ParameterizedQuery rendered = reader.toParameterizedQuery(query);
+        SqlFragment rendered = reader.toSqlFragment(query);
 
         assertEquals("select \"p\".\"id\" from \"people\" as \"p\" "
                 + "where \"p\".\"name\" = ?", rendered.sql());
@@ -383,7 +383,7 @@ class SelectQueryReaderTest {
         );
 
         for (var entry : textOperators.entrySet()) {
-            ParameterizedQuery rendered = reader.toParameterizedQuery(new Select(
+            SqlFragment rendered = reader.toSqlFragment(new Select(
                     List.of(of(Person.class, "p", List.of("id"))),
                     of(Person.class, "p"),
                     List.of(),
@@ -444,7 +444,7 @@ class SelectQueryReaderTest {
                     null,
                     null
             );
-            assertThrows(IllegalArgumentException.class, () -> reader.toParameterizedQuery(query));
+            assertThrows(IllegalArgumentException.class, () -> reader.toSqlFragment(query));
         }
     }
 
@@ -474,7 +474,7 @@ class SelectQueryReaderTest {
                 null
         );
 
-        assertThrows(IllegalArgumentException.class, () -> reader.toParameterizedQuery(query));
+        assertThrows(IllegalArgumentException.class, () -> reader.toSqlFragment(query));
     }
 
     @Test
@@ -489,7 +489,7 @@ class SelectQueryReaderTest {
                 ))
                 .build();
 
-        assertThrows(QueryException.class, () -> reader.toParameterizedQuery(query));
+        assertThrows(QueryException.class, () -> reader.toSqlFragment(query));
     }
 
     @Test
@@ -500,7 +500,7 @@ class SelectQueryReaderTest {
                 .where(builder -> builder.where(of(Person.class, "missing", List.of("age"))).greaterThan(18))
                 .build();
 
-        assertThrows(QueryException.class, () -> reader.toParameterizedQuery(query));
+        assertThrows(QueryException.class, () -> reader.toSqlFragment(query));
     }
 
     @Test
@@ -550,7 +550,7 @@ class SelectQueryReaderTest {
                 null
         );
 
-        assertThrows(IllegalArgumentException.class, () -> reader.toParameterizedQuery(query));
+        assertThrows(IllegalArgumentException.class, () -> reader.toSqlFragment(query));
     }
 
     @Test
@@ -569,7 +569,7 @@ class SelectQueryReaderTest {
                 null
         );
 
-        assertThrows(IllegalArgumentException.class, () -> reader.toParameterizedQuery(query));
+        assertThrows(IllegalArgumentException.class, () -> reader.toSqlFragment(query));
     }
 
     @Test
@@ -589,7 +589,7 @@ class SelectQueryReaderTest {
                 null
         );
 
-        ParameterizedQuery rendered = reader.toParameterizedQuery(query);
+        SqlFragment rendered = reader.toSqlFragment(query);
 
         assertEquals(
                 "select \"p\".\"id\" from \"people\" as \"p\" where \"p\".\"name\" ilike ?",
@@ -628,9 +628,9 @@ class SelectQueryReaderTest {
                 null
         );
 
-        assertThrows(IllegalArgumentException.class, () -> reader.toParameterizedQuery(emptyProjection));
-        assertThrows(QueryException.class, () -> reader.toParameterizedQuery(negativeLimit));
-        assertThrows(QueryException.class, () -> reader.toParameterizedQuery(negativeOffset));
+        assertThrows(IllegalArgumentException.class, () -> reader.toSqlFragment(emptyProjection));
+        assertThrows(QueryException.class, () -> reader.toSqlFragment(negativeLimit));
+        assertThrows(QueryException.class, () -> reader.toSqlFragment(negativeOffset));
     }
 
     /** Separate entity mapping used to verify table-alias type validation. */

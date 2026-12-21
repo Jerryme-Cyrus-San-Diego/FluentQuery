@@ -1,13 +1,41 @@
 package fluentquery.v1.reader;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Immutable SQL fragment and the values corresponding to its placeholders. */
+import static java.util.Objects.requireNonNull;
+
+/** Immutable SQL and ordered placeholder values, with a JDBC preparation helper. */
 public record SqlFragment(String sql, List<Object> parameters) {
 
     public SqlFragment {
-        parameters = Collections.unmodifiableList(new ArrayList<>(parameters));
+        requireNonNull(sql, "SQL cannot be null");
+        parameters = Collections.unmodifiableList(new ArrayList<>(
+                requireNonNull(parameters, "Parameters cannot be null")
+        ));
+    }
+
+    /** Creates and binds a prepared statement using JDBC's typed object binding. */
+    public PreparedStatement prepare(Connection connection) throws SQLException {
+        PreparedStatement statement = requireNonNull(connection, "Connection cannot be null")
+                .prepareStatement(sql);
+
+        try {
+            for (int i = 0; i < parameters.size(); i++) {
+                statement.setObject(i + 1, parameters.get(i));
+            }
+            return statement;
+        } catch (SQLException | RuntimeException exception) {
+            try {
+                statement.close();
+            } catch (SQLException closeException) {
+                exception.addSuppressed(closeException);
+            }
+            throw exception;
+        }
     }
 }

@@ -26,7 +26,7 @@ public class SelectQueryReader implements QueryReader<Select> {
 
     /** Renders projection, source, joins, predicates, and pagination. */
     @Override
-    public ParameterizedQuery toParameterizedQuery(Select query) {
+    public SqlFragment toSqlFragment(Select query) {
         requireNonNull(query, "Query cannot be null");
         requireNonNull(query.from(), "SELECT query must include a FROM table");
         Map<String, Class<?>> aliases = new HashMap<>();
@@ -97,7 +97,7 @@ public class SelectQueryReader implements QueryReader<Select> {
             parameters.add(query.offset().offset());
         }
 
-        return new ParameterizedQuery(sql.toString().trim(), parameters);
+        return new SqlFragment(sql.toString().trim(), parameters);
     }
 
     private void registerAlias(String alias, Class<?> entityClass, Map<String, Class<?>> aliases) {
