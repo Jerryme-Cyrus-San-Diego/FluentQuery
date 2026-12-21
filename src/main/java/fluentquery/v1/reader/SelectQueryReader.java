@@ -117,6 +117,7 @@ public class SelectQueryReader implements QueryReader<Select> {
                 validateColumn(comparison.leftColumn(), aliases);
                 validateColumn(comparison.rightColumn(), aliases);
             }
+            case Expression.Between between -> validateColumn(between.column(), aliases);
             case Expression.LogicalExpression logical -> {
                 validateExpression(logical.leftExpression(), aliases);
                 validateExpression(logical.rightExpression(), aliases);

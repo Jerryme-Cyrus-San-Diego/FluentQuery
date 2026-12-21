@@ -423,7 +423,45 @@ class SelectQueryReaderTest {
     }
 
     @Test
-    void rejectsUnsupportedPredicateOperatorsExceptBetween() {
+    void rendersBetweenWithInclusiveBoundsAsOrderedParameters() {
+        Select query = SelectQueryBuilder.builder()
+                .select(of(Person.class, "p", List.of("id")))
+                .from(of(Person.class, "p"))
+                .where(builder -> builder.where(of(Person.class, "p", List.of("age")))
+                        .between(18, 65))
+                .build();
+
+        SqlFragment rendered = reader.toSqlFragment(query);
+
+        assertEquals(
+                "select \"p\".\"id\" from \"people\" as \"p\" where \"p\".\"age\" between ? and ?",
+                rendered.sql()
+        );
+        assertEquals(List.of(18, 65), rendered.parameters());
+    }
+
+    @Test
+    void betweenSupportsNullBoundsAndNotExpressions() {
+        Select query = SelectQueryBuilder.builder()
+                .select(of(Person.class, "p", List.of("id")))
+                .from(of(Person.class, "p"))
+                .where(builder -> builder.not(inner -> inner
+                        .where(of(Person.class, "p", List.of("age")))
+                        .between(null, 65)))
+                .build();
+
+        SqlFragment rendered = reader.toSqlFragment(query);
+
+        assertEquals(
+                "select \"p\".\"id\" from \"people\" as \"p\" "
+                        + "where not (\"p\".\"age\" between ? and ?)",
+                rendered.sql()
+        );
+        assertEquals(java.util.Arrays.asList(null, 65), rendered.parameters());
+    }
+
+    @Test
+    void rejectsUnsupportedPredicateOperators() {
         for (var operator : java.util.List.of(
                 fluentquery.v1.clause.operators.PredicateOperator.IN,
                 fluentquery.v1.clause.operators.PredicateOperator.NOT_IN,

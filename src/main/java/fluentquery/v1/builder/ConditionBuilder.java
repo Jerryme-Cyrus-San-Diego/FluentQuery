@@ -46,6 +46,10 @@ public class ConditionBuilder {
         return complete(forColToVal(this.column, LESS_THAN_OR_EQUALS, value));
     }
 
+    public ExpressionBuilder between(Object lowerBound, Object upperBound) {
+        return complete(new Expression.Between(column, lowerBound, upperBound));
+    }
+
     public ExpressionBuilder notEqualToColumn(ColumnRef other) {
         return complete(new Expression.ColumnComparison(column, NOT_EQUALS, other));
     }
