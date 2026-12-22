@@ -187,6 +187,8 @@ schema-qualified table names.
 
 See [the class reference](docs/CLASS_REFERENCE.md) for all production and
 example types, and [testing documentation](docs/TESTING.md) for the automated
-test suite. Open [FluentQuery.drawio](docs/FluentQuery.drawio) in
+test suite. Durable design decisions are recorded in
+[docs/PROJECT_DECISIONS.md](docs/PROJECT_DECISIONS.md). Open
+[FluentQuery.drawio](docs/FluentQuery.drawio) in
 [draw.io](https://app.diagrams.net/) to view the query flow graph and the UML
 class diagrams, now split across focused pages for readability.
